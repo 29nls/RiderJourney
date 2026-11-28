@@ -19,6 +19,10 @@ import { MediaDeletionWorker, enqueueMediaDeletion } from '../media/deletion-out
 import { OBJECT_STORAGE, type ObjectStorage } from '../media/object-storage.js';
 import { PrivacyService } from '../ops/privacy.service.js';
 import { auth, registerUser, type TestApi } from './phase4.helpers.js';
+import { totpCode } from '../admin/totp.js';
+import net from 'node:net';
+import { MediaScanWorker } from '../media/scan-worker.js';
+import { ClamAvMediaScanner } from '../media/media-scanner.js';
 
 /**
  * Runs only when a real S3-compatible server is configured:
@@ -83,6 +87,47 @@ async function readyMedia(user: { token: string }, body = jpeg()) {
   const complete = await api.post(`/v1/media/uploads/${intent.body.id}/complete`).set(auth(user.token));
   assert.equal(complete.status, 200, JSON.stringify(complete.body));
   return { id: intent.body.id as string, key: keyFrom(intent.body.uploadUrl as string), body };
+}
+
+async function moderationOf(mediaId: string): Promise<string> {
+  const rows = await db.query<{ moderation_status: string }>(
+    `SELECT moderation_status FROM media_assets WHERE id = $1`,
+    [mediaId],
+  );
+  return rows[0].moderation_status;
+}
+
+// Minimal clamd stand-in: answers one zINSTREAM and reports the bytes clean.
+async function startClamd(reply: string): Promise<{ port: number; close: () => Promise<void> }> {
+  const server = net.createServer((socket) => {
+    let buffer = Buffer.alloc(0);
+    let streaming = false;
+    socket.on('data', (chunk) => {
+      buffer = Buffer.concat([buffer, chunk]);
+      if (!streaming) {
+        const nul = buffer.indexOf(0);
+        if (nul === -1) return;
+        if (buffer.subarray(0, nul).toString('utf8') !== 'zINSTREAM') {
+          socket.end('UNKNOWN COMMAND\0');
+          return;
+        }
+        streaming = true;
+        buffer = buffer.subarray(nul + 1);
+      }
+      while (buffer.length >= 4) {
+        const length = buffer.readUInt32BE(0);
+        if (length === 0) {
+          socket.end(`${reply}\0`);
+          return;
+        }
+        if (buffer.length < 4 + length) return;
+        buffer = buffer.subarray(4 + length);
+      }
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as net.AddressInfo).port;
+  return { port, close: () => new Promise<void>((resolve) => server.close(() => resolve())) };
 }
 
 async function objectExists(key: string): Promise<boolean> {
@@ -160,9 +205,44 @@ it('presigned SigV4 upload and HEAD verification make media ready', async () => 
   assert.equal(complete.status, 200, JSON.stringify(complete.body));
   assert.equal(complete.body.status, 'ready');
 
-  const signed = await api.get(`/v1/media/${intent.body.id}/url`).set(auth(A.token));
-  assert.equal(signed.status, 200, JSON.stringify(signed.body));
-  const access = await api.get(signed.body.url as string);
+  // The upload itself is fine, but the asset is still in moderation: the
+  // owner gets metadata without a URL until a reviewer makes a decision.
+  const pending = await api.get(`/v1/media/${intent.body.id}/url`).set(auth(A.token));
+  assert.equal(pending.status, 200, JSON.stringify(pending.body));
+  assert.equal(pending.body.url, null);
+  assert.equal(pending.body.blockedReason, 'MEDIA_NOT_READY');
+  assert.equal(await moderationOf(intent.body.id as string), 'pending_review', 'a post_photo enters the review queue');
+
+  // Approving it from the review queue is what releases the bytes. Media Alpha
+  // is promoted to superadmin here so this test does not need a third account.
+  await db.query(`INSERT INTO admin_users (user_id, role) VALUES ($1, 'superadmin')`, [A.id]);
+  const enrolled = await api.post('/v1/admin/mfa/enroll').set(auth(A.token));
+  await api.post('/v1/admin/mfa/confirm').set(auth(A.token)).send({ code: totpCode(enrolled.body.secret) });
+  const stepped = await api.post('/v1/admin/mfa/step-up').set(auth(A.token)).send({ code: totpCode(enrolled.body.secret) });
+  // Approval alone cannot serve bytes: the scanner still has to clear them.
+  const clamd = await startClamd('stream: OK');
+  try {
+    await new MediaScanWorker(
+      config,
+      db,
+      storage,
+      new ClamAvMediaScanner({ host: '127.0.0.1', port: clamd.port, timeoutMs: 5_000 }),
+    ).scanBatch(20);
+  } finally {
+    await clamd.close();
+  }
+  assert.equal((await db.query<{ scan_status: string }>(`SELECT scan_status FROM media_assets WHERE id = $1`, [intent.body.id]))[0].scan_status, 'clean');
+  const decision = await api
+    .post(`/v1/admin/media/moderation/${intent.body.id}/decision`)
+    .set(auth(A.token))
+    .set('x-step-up-token', stepped.body.stepUpToken)
+    .send({ action: 'approve' });
+  assert.equal(decision.status, 200, JSON.stringify(decision.body));
+
+  const released = await api.get(`/v1/media/${intent.body.id}/url`).set(auth(A.token));
+  assert.equal(released.status, 200, JSON.stringify(released.body));
+  assert.ok(released.body.url, 'a reviewed file is downloadable by its owner');
+  const access = await api.get(released.body.url as string);
   assert.equal(access.status, 200, JSON.stringify(access.body));
   assert.ok(access.body.downloadUrl);
   const downloaded = await fetch(access.body.downloadUrl as string);
