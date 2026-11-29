@@ -48,24 +48,27 @@ class MediaSecurityE2ETest {
 
     @Test
     fun aSignedCapabilityIsBoundToItsMediaId() {
-        // Both media belong to the same account, so visibility is not what
-        // rejects the replay: only the id inside the signature can.
+        // post_photo stays in review without a moderator, so the owner can mint
+        // a URL but anonymous redemption refuses it. The same signature on the
+        // other media must fail earlier, at the signature itself.
         E2e.registerAccount("sec-binding")
         val first = E2e.upload(E2e.pngFixture("sec-binding-a"), "post_photo")
         val second = E2e.upload(E2e.pngFixture("sec-binding-b"), "post_photo")
+        val (expires, signature) = E2e.signUrlParts(E2e.awaitOwnerUrl(first))
 
-        // post_photo is queued for review, and anonymous redemption needs
-        // approved/not_required: redeem only once the backend itself mints a URL,
-        // i.e. the real scan and moderation pipeline has settled the row.
-        E2e.awaitServeable(first, "post_photo")
-        val (expires, signature) = E2e.signUrlParts(first)
-        val replay = runCatching {
-            E2e.block { E2e.graph.api().getMediaAccess(second, expires, signature) }
-        }
-        assertTrue("a signature for one media cannot be replayed for another", replay.isFailure)
+        val moved = E2e.redeemAnonymous(second, expires, signature)
+        assertEquals("a signature minted for $first must not redeem $second", 401, moved)
+        assertTrue(
+            "the media id is part of the signature, so the foreign one is invalid: ${E2e.lastBody}",
+            E2e.lastBody.orEmpty().contains("SIGNED_URL_INVALID"),
+        )
 
-        val own = E2e.block { E2e.graph.api().getMediaAccess(first, expires, signature) }
-        assertEquals("the capability still works for the media it was minted for", first, own.id)
+        val own = E2e.redeemAnonymous(first, expires, signature)
+        assertEquals("review withholds the bytes from a signature", 401, own)
+        assertTrue(
+            "the right id passes the signature and is revoked by the review state: ${E2e.lastBody}",
+            E2e.lastBody.orEmpty().contains("SIGNED_URL_REVOKED"),
+        )
     }
 
     @Test

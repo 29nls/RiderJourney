@@ -18,11 +18,13 @@ import id.riderjourney.app.data.api.RiderJourneyApi
 import id.riderjourney.app.data.api.TokenAuthenticator
 import id.riderjourney.app.data.local.MIGRATION_1_2
 import id.riderjourney.app.data.local.TripDatabase
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
+import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -169,23 +171,51 @@ object E2e {
     }
 
     /**
-     * Polls the real mint endpoint until the backend serves the bytes. A closed
-     * state (quarantined, scan_failed, rejected, hidden) fails at once with the
-     * code; a timeout reports the scan and moderation statuses it last saw.
+     * The owner's capability URL appears once the asynchronous scan clears the
+     * bytes; moderation keeps the row in review, not the URL away. A closed
+     * state throws at once, and a timeout names the statuses it last saw.
      */
-    fun awaitServeable(mediaId: String, purpose: String, seconds: Long = 90) = block(seconds + 30) {
-        graph.mediaRepository().awaitServeable(mediaId, seconds).getOrElse {
-            error("$purpose $mediaId never became serveable: ${it.message}")
+    fun awaitOwnerUrl(mediaId: String, seconds: Long = 90): String = block(seconds + 30) {
+        val repo = graph.mediaRepository()
+        val deadline = System.currentTimeMillis() + seconds * 1000
+        var why = "no attempt"
+        while (System.currentTimeMillis() < deadline) {
+            val signed = repo.getSignedUrl(mediaId)
+                .getOrElse { error("no signed url for $mediaId: ${it.message}") }
+            signed.url?.let { return@block it }
+            why = "scan=${signed.scanStatus} moderation=${signed.moderationStatus} " +
+                "reason=${signed.blockedReason}"
+            delay(1000)
         }
+        error("media $mediaId never got a capability URL: $why")
     }
 
-    fun signUrlParts(mediaId: String): Pair<String, String> = block {
-        val url = graph.api().getSignedUrl(mediaId).url ?: error("no signed url for $mediaId")
+    fun signUrlParts(url: String): Pair<String, String> {
         val uri = Uri.parse(url)
         val expires = uri.getQueryParameter("expires") ?: error("signed url without expires")
         val signature = uri.getQueryParameter("signature") ?: error("signed url without signature")
-        expires to signature
+        return expires to signature
     }
+
+    /**
+     * An anonymous GET of the access route: signed redemption needs no session,
+     * and the app client would retry a 401 through TokenAuthenticator instead of
+     * reporting it. Returns the status; the body of the last call is `lastBody`.
+     */
+    fun redeemAnonymous(mediaId: String, expires: String, signature: String): Int = block(60) {
+        val request = Request.Builder()
+            .url("${backendUrl().trimEnd('/')}/v1/media/$mediaId/access?expires=$expires&signature=$signature")
+            .get()
+            .build()
+        storageClient.newCall(request).execute().use { response ->
+            lastBody = response.body?.string()
+            response.code
+        }
+    }
+
+    /** The last body `redeemAnonymous` read; an assertion message quotes it. */
+    var lastBody: String? = null
+        private set
 
     /** The backend scans asynchronously; the owner can still read their own media. */
     fun awaitAvatar(mediaId: String, seconds: Long = 60): MeDto = block(seconds + 10) {
