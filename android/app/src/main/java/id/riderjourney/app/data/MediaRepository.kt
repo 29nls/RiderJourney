@@ -277,7 +277,18 @@ class MediaRepository @Inject constructor(
             }
             delay(1000)
         }
-        resolveDownloadUrl(mediaId).getOrThrow()
+        resolveDownloadUrl(mediaId).getOrElse { error ->
+            // A timeout must say where the media stood, not just that a call failed.
+            val state = runCatching { api.getSignedUrl(mediaId) }.getOrNull()
+            if (state == null) throw error
+            throw ApiException(
+                "MEDIA_NOT_SERVEABLE",
+                "media $mediaId belum bisa dibuka setelah ${waitSeconds}s: " +
+                    "scan=${state.scanStatus} moderation=${state.moderationStatus} " +
+                    "pendingReview=${state.pendingReview} " +
+                    "reason=${state.blockedReason ?: error.message}",
+            )
+        }
     }
 
     /**

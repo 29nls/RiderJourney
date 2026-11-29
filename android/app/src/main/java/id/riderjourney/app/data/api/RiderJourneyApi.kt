@@ -234,11 +234,12 @@ interface RiderJourneyApi {
     @GET("v1/media/{id}/url")
     suspend fun getSignedUrl(@Path("id") id: String): SignedUrlResponse
 
+    /** `signature` arrives already percent-encoded; Retrofit must not encode it again. */
     @GET("v1/media/{id}/access")
     suspend fun getMediaAccess(
         @Path("id") id: String,
         @Query("expires") expires: String,
-        @Query("signature") signature: String,
+        @Query(value = "signature", encoded = true) signature: String,
     ): MediaAccessResponse
 
     @GET("v1/media/quota")
