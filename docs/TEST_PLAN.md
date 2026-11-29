@@ -461,7 +461,8 @@ gangguan jaringan, process death, WorkManager recovery, kuota habis.
 
 ## 21. Phase 6.5.3 — ClamAV di job emulator (29 November 2026)
 
-Status: perbaikan ditulis, **not verified** di GitHub Actions. Bukti lengkap:
+Status: **CI verified** pada run `46297966532` (head `792f1d5`); job
+`android-emulator` API 34 dan 36 hijau dengan ClamAV nyata. Bukti lengkap:
 `PHASE_6_5_3_REPORT.md`.
 
 Regresi run #28 (`https://github.com/29nls/RiderJourney/actions/runs/46214022184`,
@@ -485,13 +486,12 @@ Perubahan:
 - `SignedUrlResponse` memetakan `scanStatus`, `moderationStatus`,
   `pendingReview`, `blockedReason`; `MediaRepository.awaitServeable` menunggu
   hanya selama `MEDIA_NOT_READY`, dan error akhir memuat status scan/moderasi.
-- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId` menunggu
-  `post_photo` `clean` + `approved` sebelum menukar capability, karena
-  `verifySignedAccess` re-cek `bytesServeable` sebagai non-owner.
+- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId` menunggu scan
+  `clean` lewat `E2e.awaitOwnerUrl`, lalu menukar capability secara anonim: id
+  lain → `SIGNED_URL_INVALID`, id sendiri (masih `pending_review`) →
+  `SIGNED_URL_REVOKED`.
 
-Yang **belum** diverifikasi: hasil run CI pada branch ini (API 34 dan 36), scan
-ClamAV nyata di runner, perilaku `quarantined`/`scan_failed` end-to-end,
-`awaitServeable` terhadap latensi `freshclam`, dan build JVM lokal
-(`testDebugUnitTest` dijalankan bersamaan; lihat hasil di laporan). Batas
-`bytesServeable`/`verifySignedAccess` tidak dilonggarkan dan
+Yang **belum** diverifikasi: perilaku `quarantined`/`scan_failed` end-to-end,
+matriks status scan untuk penonton lain, process death dan WorkManager recovery.
+Batas `bytesServeable`/`verifySignedAccess` tidak dilonggarkan dan
 `check-connected-results.mjs` tidak diubah.

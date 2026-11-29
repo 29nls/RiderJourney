@@ -237,7 +237,8 @@ Rincian: `PHASE_6_5_2_REPORT.md`.
 
 ## 14. Phase 6.5.3 — ClamAV di job emulator (29 November 2026)
 
-Hasil: regresi media E2E run #28 diperbaiki di akar; **belum terverifikasi di CI**.
+Hasil: regresi media E2E run #28 diperbaiki di akar dan **CI verified** pada run
+`46297966532` (head `792f1d5`), API 34 dan 36 hijau.
 
 - Job `android-emulator` tidak menjalankan ClamAV, sehingga backend memakai
   `NoOpMediaScanner` dan setiap upload tetap `unscanned`. `signGet` lalu
@@ -246,5 +247,5 @@ Hasil: regresi media E2E run #28 diperbaiki di akar; **belum terverifikasi di CI
 - Perbaikan: service ClamAV 1.4.7 di job emulator, probe readiness INSTREAM,
   gate boot `provider clamav` yang gagal keras, dan poll E2E terhadap endpoint
   mint nyata (`awaitServeable`). Batas akses bytes tidak dilonggarkan.
-- Sisa: run CI pada branch membuktikan API 34 dan 36 hijau. Rincian:
-  `PHASE_6_5_3_REPORT.md`.
+- Sisa: matriks `quarantined`/`scan_failed` untuk penonton lain, process death,
+  WorkManager recovery, gangguan jaringan. Rincian: `PHASE_6_5_3_REPORT.md`.

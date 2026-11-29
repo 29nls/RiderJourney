@@ -297,14 +297,16 @@ Status keseluruhan tetap **BELUM SIAP PRODUKSI**. Detail: `PHASE_6_5_2_REPORT.md
 - [x] **PASS (kode)** Job emulator kini menyediakan ClamAV 1.4.7 dan gagal keras
   bila backend tidak boot dengan `provider clamav`; tidak ada lagi jalur diam
   ke scanner no-op di CI media.
-- [x] **PASS (kode)** Tes E2E menunggu verdict scan lewat endpoint mint nyata,
-  bukan `sleep` buta, dan error timeout memuat `scanStatus`/`moderationStatus`.
+- [x] **PASS (CI)** Tes E2E menunggu verdict scan lewat endpoint mint nyata
+  (`awaitOwnerUrl`), bukan `sleep` buta, dan error timeout memuat
+  `scanStatus`/`moderationStatus`.
 - [x] **TIDAK DILONGGARKAN** `bytesServeable`, `verifySignedAccess`,
   `check-connected-results.mjs`. ClamAV, ownership, capability, moderasi tetap.
-- [ ] **BELUM** (not verified) Run CI pada branch ini: job `android-emulator`
-  API 34 dan 36 belum dieksekusi di GitHub Actions.
+- [x] **PASS (CI)** Run `46297966532` (head `792f1d5`): job `android-emulator`
+  API 34 dan 36 success, gate 26 tes mandatory lulus di keduanya.
 - [ ] **BELUM** Matriks status scan untuk penonton selain pemilik tetap terbuka;
-  tes replay hanya membuktikan jalur `clean` + `approved`.
+  tes replay membuktikan `clean` + `pending_review` ditolak dan id terikat
+  (`SIGNED_URL_INVALID` vs `SIGNED_URL_REVOKED`), bukan `quarantined`/`scan_failed`.
 - [ ] **BELUM** Process death, WorkManager recovery, gangguan jaringan, kuota
   habis, FGS/lokasi latar belakang, Play Billing, staging, AWS nyata.
 

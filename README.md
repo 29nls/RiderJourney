@@ -171,5 +171,6 @@ nyata, dan AWS S3 tetap BLOCKED. Ringkasan: `PHASE_6_5_REPORT.md`.
 Phase 6.5.3 menutup regresi media E2E run #28: job `android-emulator` kini
 memberi backend ClamAV 1.4.7, menolak boot tanpa `provider clamav`, dan meminta
 tes menunggu verdict scan lewat endpoint mint nyata (pesan timeout memuat status
-scan/moderasi). Batas akses bytes tidak dilonggarkan. Perubahan **not verified**
-di GitHub Actions sampai branch dijalankan; lihat `PHASE_6_5_3_REPORT.md`.
+scan/moderasi). Batas akses bytes tidak dilonggarkan. **CI verified** pada run
+`46297966532` (head `792f1d5`): API 34 dan 36 hijau, 26 tes mandatory lulus.
+Lihat `PHASE_6_5_3_REPORT.md`.

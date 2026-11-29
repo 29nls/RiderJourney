@@ -76,37 +76,50 @@ Happy-path UI tetap satu mint; polling hanya hidup di jalur tes.
 
 ### 4.3 E2E
 
-- `E2eSupport.kt`: `E2e.awaitServeable(mediaId, purpose, seconds=90)` — dibungkus
-  `block(seconds + 30)`, error berisi `purpose mediaId` + status terakhir.
-- `ProfileMediaE2ETest#uploadedAvatarBecomes…`: `resolveDownloadUrl` →
-  `awaitServeable`, komentar menjelaskan mengapa menunggu verdict.
-- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId`: `awaitServeable(first)`
-  sebelum `signUrlParts(first)` — capability diambil setelah baris disetujui.
-  Asersi replay ke media lain tetap sama.
+- `E2eSupport.kt`: `awaitOwnerUrl(mediaId, seconds=90)` poll `signGet` asli sampai
+  pemilik menerima `url` (scan `clean` sudah cukup; moderasi boleh
+  `pending_review`), error timeout memuat `scan=`, `moderation=`, `reason=`.
+  `redeemAnonymous(mediaId, expires, signature)` menembak `/v1/media/:id/access`
+  lewat klien OkHttp polos — tanpa `Authorization`, tanpa `TokenAuthenticator`,
+  karena klien app mengulang 401 sampai `Too many follow-up requests` — dan
+  menyimpan body ke `E2e.lastBody`.
+- `ProfileMediaE2ETest#uploadedAvatarBecomes…`: tetap `awaitServeable`; avatar
+  `not_required`, jadi jalur ini tidak perlu berubah.
+- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId`: satu akun, dua
+  `post_photo`. Capability pemilik untuk media pertama ditukar ke id kedua →
+  `401 SIGNED_URL_INVALID` (`signature()` = `sha256(mediaId.expires)`, id lain
+  tidak cocok), lalu ke id aslinya → `401 SIGNED_URL_REVOKED` (tanda tangan lolos,
+  `bytesServeable(isOwner:false)` menolak `pending_review`). Dua kode berbeda
+  itulah bukti id terikat; asersi "salah satu kode" tidak dipakai.
+- `adminPassword`/`registerReviewer`/`signInReviewer`/`signUrlParts(mediaId)`
+  dihapus: jalur itu mengasumsikan redeem non-owner bisa 200, padahal redeem
+  anonim selalu `isOwner:false`. Tidak ada akun admin/MFA yang ditambahkan.
 - Daftar mandatory tidak berubah: 26 tes.
 
 ## 5. Apa yang diverifikasi di sini
 
 | Cek | Hasil | Label |
 |---|---|---|
-| `./gradlew compileDebugKotlin compileDebugAndroidTestKotlin` | BUILD SUCCESSFUL, exit 0 | **compile-only** (kotlin fallback: in-process compiler, JVM JDK 21) — fungsional `not verified` |
-| `./gradlew testDebugUnitTest` (JVM) | BUILD SUCCESSFUL, exit 0 | unit tested — tak menyentuh `awaitServeable`/tes device |
-| Parse `ci.yml` via `js-yaml` | 11 step, service `postgres`+`clamav` | not verified |
-| Tes instrumented (`connectedDebugAndroidTest`) | tidak dijalankan — tak ada emulator lokal (Windows/Git Bash) | **BLOCKED** |
-| Job `android-emulator` API 34/36 hijau | baru bisa setelah push | **not verified** |
-| ClamAV 1.4 benar-benar memindai file ke `clean` di runner | belum | **not verified** |
-| Pagar `quarantined`/`scan_failed` tetap menutup bytes | tidak diubah kode; tak dijalankan ulang | not verified |
-| 429 Maven saat build | tidak dikejar (tanpa retry/backoff) | not verified |
+| Job `android-emulator` API 34 | run `46297966532` (head `792f1d5`), seluruh step success | **CI verified** |
+| Job `android-emulator` API 36 | idem | **CI verified** |
+| Gate 26 tes mandatory (`check-connected-results.mjs`) | step "Gate on the mandatory test manifest" success di kedua API — tak ada tes hilang/skip/gagal | **CI verified** |
+| `aSignedCapabilityIsBoundToItsMediaId` | ikut dijalankan dan lulus di kedua API (gate tidak akan hijau bila gagal) | **CI verified** |
+| ClamAV 1.4 memindai upload ke `clean` di runner | `awaitOwnerUrl`/`awaitServeable` lulus; `unscanned` akan timeout dan memerahkan job | **CI verified** (implisit; bukan log per file) |
+| Job lain: `backend`, `admin`, `android`, `media-integration`, `clamav-integration`, `postgres-integration`, `emulator-capability` | success | **CI verified** |
+| `connectedDebugAndroidTest` di mesin lokal (Windows) | tak dijalankan — Gradle 8.13 menolak JDK 25, hanya JDK 8/25 tersedia | **BLOCKED** lokal |
+| Pagar `quarantined`/`scan_failed` tetap menutup bytes | kode tidak diubah, tidak ada tes E2E baru untuk status itu | not verified |
+| 429 Maven saat build | tidak muncul di run ini; tak ada retry/backoff | not applicable |
 
 ## 6. Risiko terbuka
 
 1. Deteksi malware di CI bergantung pada clamd menerima INSTREAM untuk PNG kecil.
-   Bila clamd `available()` false, worker tidak memproses dan tes kembali kena
-   timeout 90 detik dengan pesan berisi `scan=unscanned` — kini diagnostik, bukan bisu.
+   Bila clamd `available()` false, worker tidak memproses dan tes kena timeout 90
+   detik dengan pesan berisi `scan=unscanned` — diagnostik, bukan bisu.
 2. Gate `provider clamav` hanya membaca baris boot; bila worker gagal pindah provider
    setelah retry, log dibaca beberapa kali (`MEDIA_SCAN_RETRY_SECONDS`).
-3. `awaitServeable` default 90 detik bisa ketat di runner cold-start
-   (`freshclam` lambat). Naikkan bila terlihat timeout, bukan hapus gate.
+3. `awaitOwnerUrl`/`awaitServeable` 90 detik cukup untuk runner ini, tetapi
+   cold-start `freshclam` yang lebih lambat akan memerahkan job. Naikkan timeout,
+   jangan hapus gate.
 
 ## 7. Non-goals (tidak dikerjakan)
 
@@ -119,14 +132,16 @@ tidak ada media dibuat publik, tidak ada tes di-skip/ignore.
 Revert satu commit branch ini: service `clamav`, env scanner, probe, gate, dan tiga
 perubahan Android hilang bersamaan; tak ada migrasi/DB/skema yang tersisa.
 
-## 9. Langkah setelah merge
+## 9. Status penutup
 
-1. Jalankan run CI pertama di `main`, konfirmasi job `android-emulator` hijau untuk
-   API 34 & 36 dengan ClamAV.
-2. Bila API 36 merah karena waktu scan, naikkan `MEDIA_SCAN_POLL_SECONDS`/
-   timeout `awaitServeable` terlebih dahulu.
-3. Tetapkan status di `PRODUCTION_READINESS.md` sesuai hasil run itu — jangan
-   `completed` sebelum bukti CI ada.
+Run `46297966532` (head `792f1d5`, branch `fix/phase-6.5.3-media-e2e`, PR #2)
+menghijaukan kesembilan job, termasuk `android-emulator (34)` dan `(36)` beserta
+gate 26 tes mandatory. Regresi run #28 tertutup di CI.
+
+Yang boleh dinaikkan ke `CI verified`: job emulator dengan ClamAV nyata, gate
+boot `provider clamav`, capability terikat media id. Yang tetap terbuka: matriks
+`quarantined`/`scan_failed` untuk penonton lain, process death, WorkManager
+recovery, gangguan jaringan, kuota habis.
 
 ## 10. Keputusan Brain & sinkron docs
 
