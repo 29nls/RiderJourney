@@ -15,6 +15,7 @@ import id.riderjourney.app.data.local.MediaUploadDao
 import id.riderjourney.app.data.local.MediaUploadEntity
 import id.riderjourney.app.work.MediaUploadWorker
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -248,12 +249,35 @@ class MediaRepository @Inject constructor(
     /** Resolve a signed capability URL to the short-lived object download URL. */
     suspend fun resolveDownloadUrl(mediaId: String): Result<String> = runCatching {
         val signed = api.getSignedUrl(mediaId)
-        val accessUrl = signed.url ?: throw IllegalStateException("No signed URL")
+        val accessUrl = signed.url ?: throw IllegalStateException(
+            "No signed URL for $mediaId (${signed.blockedReason ?: "no reason"})",
+        )
         val uri = accessUrl.toUri()
         val expires = uri.getQueryParameter("expires") ?: throw IllegalStateException("Missing expires")
         val signature = uri.getQueryParameter("signature") ?: throw IllegalStateException("Missing signature")
         val access = api.getMediaAccess(mediaId, expires, signature)
         access.downloadUrl ?: throw IllegalStateException("No download URL")
+    }
+
+    /**
+     * Resolve like [resolveDownloadUrl], retrying only while the server reports
+     * MEDIA_NOT_READY — scanning or review still in flight. Any other block is
+     * final and returns immediately with the server's statuses in the message.
+     */
+    suspend fun awaitServeable(mediaId: String, waitSeconds: Long = 90): Result<String> = runCatching {
+        val deadline = System.currentTimeMillis() + waitSeconds * 1000
+        while (true) {
+            // A server error (quarantined, scan_failed, rejected, hidden) is
+            // final: it propagates as ApiException with its code intact.
+            val signed = api.getSignedUrl(mediaId)
+            if (signed.url != null) break
+            val why = "${signed.blockedReason} scan=${signed.scanStatus} moderation=${signed.moderationStatus}"
+            if (signed.blockedReason != "MEDIA_NOT_READY" || System.currentTimeMillis() >= deadline) {
+                error("media $mediaId belum bisa dibuka: $why")
+            }
+            delay(1000)
+        }
+        resolveDownloadUrl(mediaId).getOrThrow()
     }
 
     /**

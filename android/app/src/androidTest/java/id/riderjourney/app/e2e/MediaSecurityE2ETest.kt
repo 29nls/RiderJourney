@@ -54,6 +54,10 @@ class MediaSecurityE2ETest {
         val first = E2e.upload(E2e.pngFixture("sec-binding-a"), "post_photo")
         val second = E2e.upload(E2e.pngFixture("sec-binding-b"), "post_photo")
 
+        // post_photo is queued for review, and anonymous redemption needs
+        // approved/not_required: redeem only once the backend itself mints a URL,
+        // i.e. the real scan and moderation pipeline has settled the row.
+        E2e.awaitServeable(first, "post_photo")
         val (expires, signature) = E2e.signUrlParts(first)
         val replay = runCatching {
             E2e.block { E2e.graph.api().getMediaAccess(second, expires, signature) }

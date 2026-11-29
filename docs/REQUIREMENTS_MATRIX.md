@@ -308,7 +308,7 @@ Android yang belum memiliki layar sama sekali pada Phase 6: consent/privasi, per
 | EICAR terdeteksi | BLOCKED | butuh daemon nyata (mock hanya protokol) |
 | Quarantine tidak pernah publik | PASS | 404 untuk non-pemilik, preview 409 |
 | Scanner gagal ≠ clean | PASS | test 6.3 + 6.4 |
-| CI menjalankan container scanner | BLOCKED | workflow ditulis, belum dijalankan |
+| CI menjalankan container scanner | BLOCKED | 6.5.3: service `clamav` 1.4.7 + gate `provider clamav` ditulis di job emulator; belum dieksekusi |
 | Malware vs moderation terpisah | PASS | kolom & service terpisah |
 | Queue moderasi + approve/reject | PASS | endpoint admin + panel admin |
 | Alasan & audit trail | PASS | `media_moderation_log`, `admin_audit_logs` |
@@ -342,5 +342,19 @@ emulator nyata, bukan hanya kompilasi:
 | Media hanya untuk yang berhak | `MediaSecurityE2ETest` 4 test — akun lain ditolak, capability terikat media id |
 
 Run `46097769865` (commit `eb8ee59`): 26/26 lulus di API 34 dan API 36.
+
+## 5.1 Regresi run #28 dan perbaikan 6.5.3 (29 November 2026)
+
+Run `46214022184` (head `3625c16`) menjalankan 26 tes yang sama tetapi 2 gagal
+(`passed=24 failed=2`) karena job emulator tidak punya ClamAV: scanner no-op,
+media tetap `unscanned`, dan mint membalas `MEDIA_NOT_READY`.
+
+| Requirement | Bukti |
+| --- | --- |
+| ClamAV berjalan di job `android-emulator` | service `clamav/clamav:1.4.7-debian` + probe INSTREAM — **not verified** di CI |
+| Tidak ada fallback diam ke no-op scanner | gate boot `provider clamav`, langkah GHA gagal keras — **not verified** di CI |
+| Tes media menunggu verdict nyata, bukan sleep | `MediaRepository.awaitServeable`, poll mint endpoint — kompilasi lulus, **not verified** runtime |
+| Capability terikat media id tetap berlaku | asersi replay tidak berubah — **not verified** |
+
 Belum tercakup: matriks status scan untuk penonton lain, process death,
 gangguan jaringan, kuota habis. Rincian: `PHASE_6_5_2_REPORT.md`.

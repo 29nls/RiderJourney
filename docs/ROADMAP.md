@@ -234,3 +234,17 @@ Langkah berikutnya (bukan bagian fase ini): ClamAV di job emulator untuk matriks
 status scan, process death + WorkManager recovery, gangguan jaringan,
 screenshot saat gagal, lalu provider notifikasi/moderasi dan staging AWS.
 Rincian: `PHASE_6_5_2_REPORT.md`.
+
+## 14. Phase 6.5.3 — ClamAV di job emulator (29 November 2026)
+
+Hasil: regresi media E2E run #28 diperbaiki di akar; **belum terverifikasi di CI**.
+
+- Job `android-emulator` tidak menjalankan ClamAV, sehingga backend memakai
+  `NoOpMediaScanner` dan setiap upload tetap `unscanned`. `signGet` lalu
+  membalas `url: null, blockedReason: MEDIA_NOT_READY`, yang diterjemahkan
+  repository menjadi `IllegalStateException` — itu dua kegagalan run #28.
+- Perbaikan: service ClamAV 1.4.7 di job emulator, probe readiness INSTREAM,
+  gate boot `provider clamav` yang gagal keras, dan poll E2E terhadap endpoint
+  mint nyata (`awaitServeable`). Batas akses bytes tidak dilonggarkan.
+- Sisa: run CI pada branch membuktikan API 34 dan 36 hijau. Rincian:
+  `PHASE_6_5_3_REPORT.md`.

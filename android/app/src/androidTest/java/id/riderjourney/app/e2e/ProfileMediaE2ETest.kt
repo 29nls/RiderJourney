@@ -18,6 +18,11 @@ import java.io.File
  * Avatar journeys through the app's MediaRepository and AuthRepository: upload,
  * attach, display (signed URL resolves to real bytes), replace, remove, and the
  * quota accounting the profile screen shows.
+ *
+ * A freshly completed upload is still 'unscanned' on the backend, and the read
+ * path withholds those bytes. Attaching does not wait for the verdict, so the
+ * display assertion polls until scanning settles instead of assuming the first
+ * mint succeeds.
  */
 @RunWith(AndroidJUnit4::class)
 class ProfileMediaE2ETest {
@@ -43,7 +48,7 @@ class ProfileMediaE2ETest {
         val mediaId = attachAvatar(E2e.pngFixture("avatar-a"))
 
         assertEquals(mediaId, E2e.awaitAvatar(mediaId).avatarMediaId)
-        val download = E2e.block { E2e.graph.mediaRepository().resolveDownloadUrl(mediaId).getOrThrow() }
+        val download = E2e.block { E2e.graph.mediaRepository().awaitServeable(mediaId).getOrThrow() }
         assertTrue("signed download url is absolute", download.startsWith("http"))
         val bytes = E2e.block { java.net.URL(download).readBytes() }
         assertTrue("the stored object is not empty", bytes.size > 0)

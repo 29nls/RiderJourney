@@ -168,6 +168,17 @@ object E2e {
         storageClient.newCall(request).execute().use { it.code }
     }
 
+    /**
+     * Polls the real mint endpoint until the backend serves the bytes. A closed
+     * state (quarantined, scan_failed, rejected, hidden) fails at once with the
+     * code; a timeout reports the scan and moderation statuses it last saw.
+     */
+    fun awaitServeable(mediaId: String, purpose: String, seconds: Long = 90) = block(seconds + 30) {
+        graph.mediaRepository().awaitServeable(mediaId, seconds).getOrElse {
+            error("$purpose $mediaId never became serveable: ${it.message}")
+        }
+    }
+
     fun signUrlParts(mediaId: String): Pair<String, String> = block {
         val url = graph.api().getSignedUrl(mediaId).url ?: error("no signed url for $mediaId")
         val uri = Uri.parse(url)
