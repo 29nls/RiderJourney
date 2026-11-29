@@ -167,3 +167,10 @@ Phase 6.5 (verifikasi) menutup sebagian blocker: SeaweedFS 4.55 dan ClamAV 1.4.7
 diuji nyata secara lokal (11/11 dan 10/10 lulus), backend suite 86/0/17,
 Android 22/22 unit + 28 warning lint. GitHub Actions, emulator, PostgreSQL/PostGIS
 nyata, dan AWS S3 tetap BLOCKED. Ringkasan: `PHASE_6_5_REPORT.md`.
+
+Phase 6.5.3 menutup regresi media E2E run #28: job `android-emulator` kini
+memberi backend ClamAV 1.4.7, menolak boot tanpa `provider clamav`, dan meminta
+tes menunggu verdict scan lewat endpoint mint nyata (pesan timeout memuat status
+scan/moderasi). Batas akses bytes tidak dilonggarkan. **CI verified** pada run
+`46297966532` (head `792f1d5`): API 34 dan 36 hijau, 26 tes mandatory lulus.
+Lihat `PHASE_6_5_3_REPORT.md`.

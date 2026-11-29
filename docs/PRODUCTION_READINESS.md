@@ -286,3 +286,28 @@ atau kesiapan produksi AWS.
   staging, dan AWS nyata — tidak berubah dari Phase 6.1–6.5.1.
 
 Status keseluruhan tetap **BELUM SIAP PRODUKSI**. Detail: `PHASE_6_5_2_REPORT.md`.
+
+## 14. Phase 6.5.3 — ClamAV di job emulator (29 November 2026)
+
+- [x] **PASS (analisis)** Regresi run #28 (`46214022184`, head `3625c16`) direproduksi
+  dari kode: job `android-emulator` tanpa ClamAV → `NoOpMediaScanner` →
+  `scan_status` tetap `unscanned` → `bytesServeable` false → `signGet` balas
+  `url: null, blockedReason: MEDIA_NOT_READY`. Emulator sendiri boot dan 24/26
+  tes lulus (`api=34 boot=1 executed=26 passed=24 failed=2 mandatory=26`).
+- [x] **PASS (kode)** Job emulator kini menyediakan ClamAV 1.4.7 dan gagal keras
+  bila backend tidak boot dengan `provider clamav`; tidak ada lagi jalur diam
+  ke scanner no-op di CI media.
+- [x] **PASS (CI)** Tes E2E menunggu verdict scan lewat endpoint mint nyata
+  (`awaitOwnerUrl`), bukan `sleep` buta, dan error timeout memuat
+  `scanStatus`/`moderationStatus`.
+- [x] **TIDAK DILONGGARKAN** `bytesServeable`, `verifySignedAccess`,
+  `check-connected-results.mjs`. ClamAV, ownership, capability, moderasi tetap.
+- [x] **PASS (CI)** Run `46297966532` (head `792f1d5`): job `android-emulator`
+  API 34 dan 36 success, gate 26 tes mandatory lulus di keduanya.
+- [ ] **BELUM** Matriks status scan untuk penonton selain pemilik tetap terbuka;
+  tes replay membuktikan `clean` + `pending_review` ditolak dan id terikat
+  (`SIGNED_URL_INVALID` vs `SIGNED_URL_REVOKED`), bukan `quarantined`/`scan_failed`.
+- [ ] **BELUM** Process death, WorkManager recovery, gangguan jaringan, kuota
+  habis, FGS/lokasi latar belakang, Play Billing, staging, AWS nyata.
+
+Detail: `PHASE_6_5_3_REPORT.md`.

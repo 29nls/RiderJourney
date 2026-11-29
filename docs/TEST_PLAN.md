@@ -458,3 +458,40 @@ nyata di `androidTest`. Summary JSON per API diunggah sebagai artefak.
 
 Belum diuji (jangan dianggap lulus): matriks status scan untuk penonton lain,
 gangguan jaringan, process death, WorkManager recovery, kuota habis.
+
+## 21. Phase 6.5.3 — ClamAV di job emulator (29 November 2026)
+
+Status: **CI verified** pada run `46297966532` (head `792f1d5`); job
+`android-emulator` API 34 dan 36 hijau dengan ClamAV nyata. Bukti lengkap:
+`PHASE_6_5_3_REPORT.md`.
+
+Regresi run #28 (`https://github.com/29nls/RiderJourney/actions/runs/46214022184`,
+head `3625c16`, job `141193865094`/`141193865041`): dua tes media gagal dengan
+`IllegalStateException: no signed url …` (`E2eSupport.kt:172`) dan
+`IllegalStateException: No signed URL` (`MediaRepository.kt:251`). Akar masalah:
+job `android-emulator` tidak punya ClamAV, `createMediaScanner` memilih
+`NoOpMediaScanner` (`provider none`), jadi `scan_status` tetap `unscanned`,
+`bytesServeable` false, dan `signGet` membalas `url: null,
+blockedReason: MEDIA_NOT_READY`.
+
+Perubahan:
+
+- `android-emulator` mendapat service `clamav` (`clamav/clamav:1.4.7-debian`,
+  port 3310, health `clamdcheck.sh`) dan env backend
+  `MEDIA_SCANNER=clamav`, `CLAMAV_HOST=127.0.0.1`, `CLAMAV_PORT=3310`.
+- Probe readiness clamd via INSTREAM payload nol sampai balasan `stream: OK`
+  (`zPING` tidak dipakai: dapat membalas `database` saat masih loading).
+- Gate boot: log backend wajib memuat `provider clamav`, jika tidak langkah
+  GHA gagal dengan `::error::`. Tidak ada fallback diam ke scanner no-op.
+- `SignedUrlResponse` memetakan `scanStatus`, `moderationStatus`,
+  `pendingReview`, `blockedReason`; `MediaRepository.awaitServeable` menunggu
+  hanya selama `MEDIA_NOT_READY`, dan error akhir memuat status scan/moderasi.
+- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId` menunggu scan
+  `clean` lewat `E2e.awaitOwnerUrl`, lalu menukar capability secara anonim: id
+  lain → `SIGNED_URL_INVALID`, id sendiri (masih `pending_review`) →
+  `SIGNED_URL_REVOKED`.
+
+Yang **belum** diverifikasi: perilaku `quarantined`/`scan_failed` end-to-end,
+matriks status scan untuk penonton lain, process death dan WorkManager recovery.
+Batas `bytesServeable`/`verifySignedAccess` tidak dilonggarkan dan
+`check-connected-results.mjs` tidak diubah.

@@ -53,9 +53,18 @@ data class SignedUrlResponse(
     val id: String,
     val mimeType: String? = null,
     val sizeBytes: Long? = null,
+    val purpose: String? = null,
+    /** unscanned | scanning | clean | quarantined | scan_failed */
+    val scanStatus: String? = null,
+    /** pending_review | approved | rejected | hidden | not_required */
+    val moderationStatus: String? = null,
+    val pendingReview: Boolean = false,
     val expiresAt: String? = null,
     val expiresIn: Int? = null,
+    /** Null while the server withholds the bytes; `blockedReason` says why. */
     val url: String? = null,
+    /** MEDIA_NOT_READY while scanning or in review; quarantined/failed arrive as an error. */
+    val blockedReason: String? = null,
 )
 
 @Serializable

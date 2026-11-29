@@ -308,7 +308,7 @@ Android yang belum memiliki layar sama sekali pada Phase 6: consent/privasi, per
 | EICAR terdeteksi | BLOCKED | butuh daemon nyata (mock hanya protokol) |
 | Quarantine tidak pernah publik | PASS | 404 untuk non-pemilik, preview 409 |
 | Scanner gagal ≠ clean | PASS | test 6.3 + 6.4 |
-| CI menjalankan container scanner | BLOCKED | workflow ditulis, belum dijalankan |
+| CI menjalankan container scanner | PASS | 6.5.3: service `clamav` 1.4.7 + gate `provider clamav`; run `46297966532` hijau |
 | Malware vs moderation terpisah | PASS | kolom & service terpisah |
 | Queue moderasi + approve/reject | PASS | endpoint admin + panel admin |
 | Alasan & audit trail | PASS | `media_moderation_log`, `admin_audit_logs` |
@@ -342,5 +342,22 @@ emulator nyata, bukan hanya kompilasi:
 | Media hanya untuk yang berhak | `MediaSecurityE2ETest` 4 test — akun lain ditolak, capability terikat media id |
 
 Run `46097769865` (commit `eb8ee59`): 26/26 lulus di API 34 dan API 36.
+
+## 5.1 Regresi run #28 dan perbaikan 6.5.3 (29 November 2026)
+
+Run `46214022184` (head `3625c16`) menjalankan 26 tes yang sama tetapi 2 gagal
+(`passed=24 failed=2`) karena job emulator tidak punya ClamAV: scanner no-op,
+media tetap `unscanned`, dan mint membalas `MEDIA_NOT_READY`.
+
+| Requirement | Bukti |
+| --- | --- |
+| ClamAV berjalan di job `android-emulator` | run `46297966532` (head `792f1d5`) success; service `clamav/clamav:1.4.7-debian` + probe INSTREAM — **CI verified** |
+| Tidak ada fallback diam ke no-op scanner | gate boot `provider clamav` lulus di step start API — **CI verified** |
+| Tes media menunggu verdict nyata, bukan sleep | `MediaRepository.awaitServeable` + `E2e.awaitOwnerUrl`, poll endpoint mint — **CI verified** |
+| Capability terikat media id tetap berlaku | `aSignedCapabilityIsBoundToItsMediaId`: id lain → `SIGNED_URL_INVALID`, id sendiri (`pending_review`) → `SIGNED_URL_REVOKED` — **CI verified** |
+
+Run `46297966532` (head `792f1d5`) menjalankan 26 tes yang sama dan lulus di API
+34 dan 36 dengan ClamAV nyata.
+
 Belum tercakup: matriks status scan untuk penonton lain, process death,
-gangguan jaringan, kuota habis. Rincian: `PHASE_6_5_2_REPORT.md`.
+gangguan jaringan, kuota habis. Rincian: `PHASE_6_5_3_REPORT.md`.

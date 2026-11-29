@@ -320,6 +320,21 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 20
+      # Real clamd next to the backend this job starts. The job is its own
+      # environment, so the clamav-integration job's daemon is not reachable
+      # from here. Signatures must be loaded before the first scan or clamd
+      # answers "database not loaded", so the wait step below blocks on a
+      # stream reply that is not an error.
+      clamav:
+        image: clamav/clamav:1.4.7-debian
+        ports:
+          - 3310:3310
+        options: >-
+          --health-cmd "/usr/local/bin/clamdcheck.sh"
+          --health-interval 30s
+          --health-timeout 10s
+          --health-retries 20
+          --health-start-period 180s
     defaults:
       run:
         working-directory: android
@@ -355,8 +370,33 @@ jobs:
           MEDIA_S3_ACCESS_KEY: ciaccess
           MEDIA_S3_SECRET_KEY: cisecret123
           MEDIA_S3_FORCE_PATH_STYLE: "true"
+          # Media needs a real malware verdict, not the no-op scanner: without
+          # this the worker never leaves 'unscanned' and every signed URL is
+          # 'MEDIA_NOT_READY'. ClamAV is still required for avatars and photos.
+          MEDIA_SCANNER: clamav
+          CLAMAV_HOST: 127.0.0.1
+          CLAMAV_PORT: "3310"
+          CLAMAV_TIMEOUT_MS: "60000"
+          MEDIA_SCAN_POLL_SECONDS: "10"
+          MEDIA_SCAN_RETRY_SECONDS: "10"
         run: |
           set -euo pipefail
+          # clamd needs its signature set before it can answer INSTREAM. Probe
+          # with a zero-length stream: "stream: OK" means ready, "database not
+          # loaded" means keep waiting. Never echo the reply body into the log
+          # path the app reads; it is only a readiness token here.
+          clamav_ready=0
+          for i in $(seq 1 60); do
+            reply=$(printf 'zINSTREAM\0\0\0\0\0' | timeout 10 bash -c 'exec 3<>/dev/tcp/127.0.0.1/3310; cat >&3; timeout 3 cat <&3' || true)
+            if printf '%s' "$reply" | grep -q 'stream: OK'; then clamav_ready=1; break; fi
+            if printf '%s' "$reply" | grep -qi 'database'; then echo "clamd signatures still loading (attempt $i)"; fi
+            sleep 5
+          done
+          if [ "$clamav_ready" != "1" ]; then
+            echo '::error::clamd on 127.0.0.1:3310 never answered a stream probe'
+            exit 1
+          fi
+          echo 'clamd ready on 127.0.0.1:3310'
           curl -fsSL -o /tmp/seaweedfs.tar.gz https://github.com/seaweedfs/seaweedfs/releases/download/4.55/linux_amd64.tar.gz
           mkdir -p /tmp/seaweedfs /tmp/seaweed-data
           tar -xzf /tmp/seaweedfs.tar.gz -C /tmp/seaweedfs
@@ -400,6 +440,10 @@ jobs:
             if curl -fsS http://127.0.0.1:3000/health/ready > /dev/null 2>&1; then
               echo 'api ready'
               curl -fsS http://127.0.0.1:3000/health/ready
+              # Boot log gate: loud failure instead of quiet degradation to the
+              # no-op scanner (which would leave every upload 'unscanned').
+              grep -q 'provider clamav' /tmp/backend.log \
+                || { echo '::error::backend did not boot with the clamav scanner'; tail -60 /tmp/backend.log; exit 1; }
               exit 0
             fi
             sleep 1
@@ -453,4 +497,10 @@ jobs:
             artifacts
             /tmp/backend.log
             /tmp/seaweed.log
+            /tmp/media-health.json
           if-no-files-found: warn
+      - name: ClamAV diagnostics
+        if: always()
+        run: |
+          echo '--- clamd log (last 60 lines) ---'
+          docker logs --tail 60 "${{ job.services.clamav.id }}" 2>&1 || true
