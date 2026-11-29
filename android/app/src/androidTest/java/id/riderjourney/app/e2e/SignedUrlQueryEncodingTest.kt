@@ -1,5 +1,6 @@
 package id.riderjourney.app.e2e
 
+import android.util.Log
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import id.riderjourney.app.BuildConfig
 import id.riderjourney.app.data.api.RiderJourneyApi
