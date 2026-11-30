@@ -161,7 +161,7 @@ jobs:
       - run: npm run build
       # The suite skips itself unless this flag is set, so a broken daemon shows
       # up as a failure rather than a silently green run.
-      - name: ClamAV integration (clean, EICAR, failures, worker state)
+      - name: ClamAV integration (clean, EICAR protocol and pipeline, failures, worker state)
         run: node --test "dist/test/clamav.integration.test.js"
         env:
           CLAMAV_INTEGRATION: "1"

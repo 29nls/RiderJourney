@@ -305,8 +305,8 @@ Status keseluruhan tetap **BELUM SIAP PRODUKSI**. Detail: `PHASE_6_5_2_REPORT.md
 - [x] **PASS (CI)** Run `46297966532` (head `792f1d5`): job `android-emulator`
   API 34 dan 36 success, gate 26 tes mandatory lulus di keduanya.
 - [ ] **BELUM** Matriks status scan untuk penonton selain pemilik tetap terbuka;
-  tes replay membuktikan `clean` + `pending_review` ditolak dan id terikat
-  (`SIGNED_URL_INVALID` vs `SIGNED_URL_REVOKED`), bukan `quarantined`/`scan_failed`.
+  tes replay membuktikan id terikat (`200` vs `SIGNED_URL_INVALID`) dan
+  `pending_review` tidak memberi URL, bukan `quarantined`/`scan_failed`.
 - [ ] **BELUM** Process death, WorkManager recovery, gangguan jaringan, kuota
   habis, FGS/lokasi latar belakang, Play Billing, staging, AWS nyata.
 

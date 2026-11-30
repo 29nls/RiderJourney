@@ -3,6 +3,7 @@ package id.riderjourney.app.e2e
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -48,12 +49,11 @@ class MediaSecurityE2ETest {
 
     @Test
     fun aSignedCapabilityIsBoundToItsMediaId() {
-        // post_photo stays in review without a moderator, so the owner can mint
-        // a URL but anonymous redemption refuses it. The same signature on the
-        // other media must fail earlier, at the signature itself.
+        // A shared purpose is serveable as soon as the scan clears it, so this
+        // account holds a capability it can actually redeem.
         E2e.registerAccount("sec-binding")
-        val first = E2e.upload(E2e.pngFixture("sec-binding-a"), "post_photo")
-        val second = E2e.upload(E2e.pngFixture("sec-binding-b"), "post_photo")
+        val first = E2e.upload(E2e.pngFixture("sec-binding-a"), "avatar")
+        val second = E2e.upload(E2e.pngFixture("sec-binding-b"), "avatar")
         val (expires, signature) = E2e.signUrlParts(E2e.awaitOwnerUrl(first))
 
         val moved = E2e.redeemAnonymous(second, expires, signature)
@@ -64,11 +64,15 @@ class MediaSecurityE2ETest {
         )
 
         val own = E2e.redeemAnonymous(first, expires, signature)
-        assertEquals("review withholds the bytes from a signature", 401, own)
-        assertTrue(
-            "the right id passes the signature and is revoked by the review state: ${E2e.lastBody}",
-            E2e.lastBody.orEmpty().contains("SIGNED_URL_REVOKED"),
-        )
+        assertEquals("the signature must grant its own media: ${E2e.lastBody}", 200, own)
+
+        // post_photo waits in review, and review withholds the mint: no URL is
+        // handed out that the anonymous redemption would always refuse.
+        val review = E2e.upload(E2e.pngFixture("sec-binding-c"), "post_photo")
+        val state = E2e.block { E2e.graph.mediaRepository().getSignedUrl(review) }.getOrThrow()
+        assertNull("a row in review must not mint a capability", state.url)
+        assertEquals("MEDIA_NOT_READY", state.blockedReason)
+        assertTrue("the caller must learn the row is under review", state.pendingReview)
     }
 
     @Test
