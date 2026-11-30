@@ -75,19 +75,21 @@ Rule of delivery is one function, `bytesServeable`, and it is fail-closed:
 
 Signed capability URLs are anonymous: the signature proves possession, not who
 the viewer is (`GET /v1/media/:id/access` takes only `expires` and `signature`).
-`scan_status` and `moderation_status` are therefore applied twice: once when
-the URL is minted, to the column of the signed-in caller, and once when the URL
-is redeemed, always to the non-owner column. A link minted from a row that was
-clean and approved at the time answers `401 SIGNED_URL_REVOKED` as soon as a
-scan or review stops permitting the download.
+`scan_status` and `moderation_status` are therefore applied twice: when the URL
+is minted and again when it is redeemed, with the same predicate, because
+redemption carries no viewer identity. A link minted from a row that was clean
+and approved at the time answers `401 SIGNED_URL_REVOKED` as soon as a scan or
+review stops permitting the download.
 
-What this means in practice: a clean file still in review gets a working URL
-from its owner, and that URL works for whoever holds it, because a capability
-link cannot tell the uploader's browser from a stranger's. The fail-closed
-anchor is the owner-only exemption (item 2 above): a `pending_review` file
-that is not `clean` never mints a URL in the first place. Serving a clean
-`pending_review` file by link is a deliberate, documented narrowing, not an
-inadvertent bypass; anyone without the link only gets `404`.
+What this means in practice: a clean file still in review mints no URL, for
+anyone. The mint and the redemption run the same predicate, so a link is never
+handed out that its own redemption would refuse; the client receives `url:
+null` with `pendingReview: true` and shows the row as under review until a
+reviewer decides. An owner who must inspect the file before that decision
+needs an authenticated preview route, not an anonymous capability: the
+signature proves possession of a link, not who is asking, so a
+`pending_review` row served by link would be served to whoever the link
+reaches.
 
 Consequence worth stating plainly: **without a scanner, nothing can be shared**
 (`unscanned` never matches `clean`), and **without a reviewer, community content

@@ -397,16 +397,32 @@ test('signed GET is scoped to the media, the key holder, and the expiry', async 
   assert.equal(noSignature.status, 401, JSON.stringify(noSignature.body));
 });
 
+test('a clean row still in review mints no URL, not even for its owner', async () => {
+  const ready = await uploadImage(api, A.token, `p62_pending_${Date.now()}`);
+  await db.query(`UPDATE media_assets SET scan_status = 'clean' WHERE id = $1`, [ready.id]);
+
+  const signed = await api.get(`/v1/media/${ready.id}/url`).set(auth(A.token));
+  assert.equal(signed.status, 200, JSON.stringify(signed.body));
+  // Mint and redemption share one predicate. Handing the owner a URL that
+  // verifySignedAccess always refuses would show a broken image instead of a
+  // row the client can label as under review.
+  assert.equal(signed.body.url, null);
+  assert.equal(signed.body.blockedReason, 'MEDIA_NOT_READY');
+  assert.equal(signed.body.pendingReview, true);
+  assert.equal(signed.body.scanStatus, 'clean');
+});
+
 test('an expired signed URL is refused even though its signature is valid', async () => {
   const ready = await uploadImage(api, A.token, `p62_expired_url_${Date.now()}`);
 
   // Mint a URL that lapsed ten seconds ago through the service itself.
   const media = app.get(MediaService);
-  // Phase 6.6 fail-closed: bytes need a finished, clean scan. No clamd runs in
-  // this harness, so a completed scan is modelled before the grant is minted.
-  // A row of their own: redemption is anonymous, so the owner exception of the
-  // first test does not apply, and a reviewed one would make this ambiguous.
-  await db.query(`UPDATE media_assets SET scan_status = 'clean' WHERE id = $1`, [ready.id]);
+  // Phase 6.6 fail-closed: bytes need a finished, clean scan and a decision.
+  // No clamd runs in this harness, so both columns are modelled before minting.
+  await db.query(
+    `UPDATE media_assets SET scan_status = 'clean', moderation_status = 'approved' WHERE id = $1`,
+    [ready.id],
+  );
   const past = await media.signGet(A.id, ready.id, -10);
   assert.ok(past.url, 'the mint itself is not gated by its own expiry');
   const response = await api.get(past.url);

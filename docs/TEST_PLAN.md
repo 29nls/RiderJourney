@@ -486,10 +486,9 @@ Perubahan:
 - `SignedUrlResponse` memetakan `scanStatus`, `moderationStatus`,
   `pendingReview`, `blockedReason`; `MediaRepository.awaitServeable` menunggu
   hanya selama `MEDIA_NOT_READY`, dan error akhir memuat status scan/moderasi.
-- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId` menunggu scan
-  `clean` lewat `E2e.awaitOwnerUrl`, lalu menukar capability secara anonim: id
-  lain → `SIGNED_URL_INVALID`, id sendiri (masih `pending_review`) →
-  `SIGNED_URL_REVOKED`.
+- `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId` memakai `avatar`
+  untuk membuktikan binding: id lain → `SIGNED_URL_INVALID`, id sendiri → `200`;
+  satu `post_photo` membuktikan `url: null` + `MEDIA_NOT_READY` selama review.
 
 Yang **belum** diverifikasi: perilaku `quarantined`/`scan_failed` end-to-end,
 matriks status scan untuk penonton lain, process death dan WorkManager recovery.

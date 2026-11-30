@@ -64,7 +64,7 @@ after(async () => {
   testStorage.clear();
 });
 
-test('owner: unscanned and scanning withhold bytes, clean while reviewed mints', async () => {
+test('owner: unscanned, scanning, and review withhold bytes; approval releases them', async () => {
   const id = await readyMedia();
 
   // Minted once from a served state, redeemed later below: only the current
@@ -95,10 +95,11 @@ test('owner: unscanned and scanning withhold bytes, clean while reviewed mints',
   const clean = await getUrl(A.token, id);
   assert.equal(clean.status, 200, JSON.stringify(clean.body));
   assert.equal(clean.body.pendingReview, true);
-  // Clean passes the scan gate for its owner even in review; the review is
-  // announced by the metadata, not hidden by a null URL.
-  assert.notEqual(clean.body.url, null);
-  assert.equal(clean.body.blockedReason, undefined);
+  // Review withholds the bytes from the mint too. A URL handed to the owner here
+  // could only be refused at redemption, which is anonymous and has no viewer
+  // to apply an owner exception to; the client shows the row as under review.
+  assert.equal(clean.body.url, null);
+  assert.equal(clean.body.blockedReason, 'MEDIA_NOT_READY');
 
   const held = await api.get(minted.body.url as string);
   assert.equal(held.status, 401, JSON.stringify(held.body));

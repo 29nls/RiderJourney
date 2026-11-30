@@ -365,17 +365,16 @@ export class MediaService {
   }
 
   /**
-   * Bytes a browser may load. Scan has no exemption at all: a quarantined,
-   * unfinished, or failed scan withholds the file from everyone, admins and the
-   * uploader included. Moderation keeps the owner exception (a clean file still
-   * in review is theirs to look at); rejection and hiding remove it from the
-   * owner too. Signed redemption is anonymous, so it renders as a non-owner.
+   * Bytes a browser may load. One predicate for both sides: the mint and the
+   * redemption, because a signature proves possession of a link, not who is
+   * asking. Scan has no exemption at all: quarantined, unfinished, or failed
+   * withholds the file from everyone, admins and the uploader included. Pending,
+   * rejected, and hidden withhold it too, so a row in review never mints a URL
+   * that its own redemption would refuse.
    */
-  private static bytesServeable(row: { scan_status?: string | null; moderation_status: string; isOwner?: boolean }): boolean {
+  private static bytesServeable(row: { scan_status?: string | null; moderation_status: string }): boolean {
     if ((row.scan_status ?? '') !== 'clean') return false;
-    if (row.moderation_status === 'approved' || row.moderation_status === 'not_required') return true;
-    if (row.moderation_status !== 'pending_review') return false;
-    return row.isOwner === true;
+    return row.moderation_status === 'approved' || row.moderation_status === 'not_required';
   }
 
   /**
@@ -384,7 +383,6 @@ export class MediaService {
    */
   async signGet(userId: string, mediaId: string, ttlSeconds = this.config.mediaSignedUrlTtlSeconds) {
     const asset = await this.accessible(userId, mediaId);
-    const isOwner = asset.owner_id === userId;
     const scanStatus = asset.scan_status ?? '';
     const modStatus = asset.moderation_status ?? '';
     const blocked = scanStatus === 'quarantined' ? 'MEDIA_QUARANTINED' : scanStatus === 'scan_failed' ? 'MEDIA_SCAN_FAILED' : null;
@@ -397,7 +395,7 @@ export class MediaService {
       moderationStatus: modStatus,
       pendingReview: modStatus === 'pending_review',
     };
-    if (!MediaService.bytesServeable({ ...asset, isOwner })) {
+    if (!MediaService.bytesServeable(asset)) {
       if (blocked) throw new ConflictException({ code: blocked, title: 'Media tidak disajikan', detail: `Status pemindaian: ${scanStatus}. Media yang tidak lolos pemindaian tidak disajikan.` });
       return { ...state, url: null, blockedReason: 'MEDIA_NOT_READY' };
     }
@@ -469,11 +467,10 @@ export class MediaService {
       [mediaId],
     );
     if (!rows[0]) throw new NotFoundException({ code: 'MEDIA_NOT_FOUND', title: 'Media tidak ditemukan', detail: 'Media tidak tersedia.' });
-    // Re-check the fail-closed state at redemption: a URL minted while the row
-    // was clean must not serve bytes that were quarantined or went back into
-    // review afterwards. The signature proves possession, not who the viewer
-    // is, so the owner-only pending_review exemption does not apply here.
-    if (!MediaService.bytesServeable({ ...rows[0], isOwner: false })) {
+    // Same predicate as minting: a URL handed out while approved must not serve
+    // bytes that were quarantined or sent back to review afterwards, and a row
+    // in review is refused here rather than guessed from a missing viewer.
+    if (!MediaService.bytesServeable(rows[0])) {
       throw new UnauthorizedException({ code: 'SIGNED_URL_REVOKED', title: 'Tautan tidak berlaku', detail: 'Status media tidak lagi mengizinkan unduhan.' });
     }
     const download = await this.storage.presignGet(rows[0].object_key, 60);
