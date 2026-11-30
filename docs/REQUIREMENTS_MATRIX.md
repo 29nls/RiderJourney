@@ -304,8 +304,8 @@ Android yang belum memiliki layar sama sekali pada Phase 6: consent/privasi, per
 | Race pembatalan vs worker | PASS | `FOR UPDATE` baris media + outbox |
 | Dead-letter recovery admin-only | PASS | `media.ops` + step-up, audit |
 | Riwayat kegagalan dipertahankan | PASS | `media_deletion_ops_log` + audit |
-| ClamAV daemon nyata | BLOCKED | tidak ada Docker; job CI disiapkan |
-| EICAR terdeteksi | BLOCKED | butuh daemon nyata (mock hanya protokol) |
+| ClamAV daemon nyata | PASS | `clamav/clamav:1.4.7-debian` di job `clamav-integration` dan `android-emulator`; 11/11 lulus lokal terhadap clamd 3310 |
+| EICAR terdeteksi | PASS | clamd 1.4.7 nyata: `clamav.integration.test.ts`, termasuk jalur upload → scan → mint |
 | Quarantine tidak pernah publik | PASS | 404 untuk non-pemilik, preview 409 |
 | Scanner gagal ≠ clean | PASS | test 6.3 + 6.4 |
 | CI menjalankan container scanner | PASS | 6.5.3: service `clamav` 1.4.7 + gate `provider clamav`; run `46297966532` hijau |

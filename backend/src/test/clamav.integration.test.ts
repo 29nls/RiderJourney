@@ -1,7 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import net from 'node:net';
-import { randomBytes } from 'node:crypto';
+import { createHmac, randomBytes } from 'node:crypto';
 import request from 'supertest';
 import type { INestApplication } from '@nestjs/common';
 import { PGliteDatabase } from './pglite.database.js';
@@ -208,6 +208,40 @@ test('the worker quarantines EICAR in storage and keeps it from other users', { 
 
   const foreign = await api.get(`/v1/media/${uploaded.id}/url`).set(auth(other.token));
   assert.equal(foreign.status, 404, 'quarantined media is never served to other users');
+});
+
+test('EICAR stays quarantined through upload, scan, mint, and redemption', { skip }, async () => {
+  const uploaded = await uploadImage(api, owner.token, `clamav_pipeline_${Date.now()}`, 'avatar');
+  const key = new URL(uploaded.uploadUrl).pathname.replace(/^\//, '');
+  // The scanner reads what storage holds, not the intent metadata.
+  testStorage.put(key, Buffer.from(`${EICAR}\n`), 'image/jpeg');
+
+  const worker = new MediaScanWorker(config, db, testStorage, new ClamAvMediaScanner({ host: HOST, port: PORT, timeoutMs: TIMEOUT_MS }));
+  await worker.scanBatch(10);
+  const row = await db.query<{ scan_status: string }>(
+    `SELECT scan_status FROM media_assets WHERE id = $1`,
+    [uploaded.id],
+  );
+  assert.equal(row[0].scan_status, 'quarantined');
+
+  // The owner mints the media they just uploaded, through the real route: the
+  // daemon's verdict is what refuses, not a missing row.
+  const minted = await api.get(`/v1/media/${uploaded.id}/url`).set(auth(owner.token));
+  assert.equal(minted.status, 409, JSON.stringify(minted.body));
+  assert.equal(minted.body.code, 'MEDIA_QUARANTINED');
+  assert.equal(minted.body.url, undefined, 'a quarantined row never hands out a capability');
+
+  // Even the signature the server itself would have produced is refused, so no
+  // presigned object URL ever reaches a client for these bytes.
+  const secret = config.mediaS3SecretKey || config.jwtSecret;
+  const expires = Math.floor(Date.now() / 1000) + 60;
+  const signature = createHmac('sha256', secret).update(`${uploaded.id}.${expires}`).digest('base64url');
+  const redemption = await api.get(
+    `/v1/media/${uploaded.id}/access?expires=${expires}&signature=${encodeURIComponent(signature)}`,
+  );
+  assert.equal(redemption.status, 401, JSON.stringify(redemption.body));
+  assert.equal(redemption.body.code, 'SIGNED_URL_REVOKED');
+  assert.equal(redemption.body.downloadUrl, undefined, 'quarantined bytes are never presigned for download');
 });
 
 test('a failed scan retries and only becomes clean when the daemon proves it', { skip }, async () => {

@@ -86,11 +86,11 @@ Happy-path UI tetap satu mint; polling hanya hidup di jalur tes.
 - `ProfileMediaE2ETest#uploadedAvatarBecomes…`: tetap `awaitServeable`; avatar
   `not_required`, jadi jalur ini tidak perlu berubah.
 - `MediaSecurityE2ETest#aSignedCapabilityIsBoundToItsMediaId`: satu akun, dua
-  `post_photo`. Capability pemilik untuk media pertama ditukar ke id kedua →
-  `401 SIGNED_URL_INVALID` (`signature()` = `sha256(mediaId.expires)`, id lain
-  tidak cocok), lalu ke id aslinya → `401 SIGNED_URL_REVOKED` (tanda tangan lolos,
-  `bytesServeable(isOwner:false)` menolak `pending_review`). Dua kode berbeda
-  itulah bukti id terikat; asersi "salah satu kode" tidak dipakai.
+  `avatar` (purpose bersama, tersaji begitu scan `clean`). Capability media
+  pertama ditukar ke id kedua → `401 SIGNED_URL_INVALID` (`signature()` =
+  `sha256(mediaId.expires)`), lalu ke id aslinya → `200`. Satu `post_photo`
+  membuktikan kontrak review: `url: null`, `blockedReason: MEDIA_NOT_READY`,
+  `pendingReview: true`.
 - `adminPassword`/`registerReviewer`/`signInReviewer`/`signUrlParts(mediaId)`
   dihapus: jalur itu mengasumsikan redeem non-owner bisa 200, padahal redeem
   anonim selalu `isOwner:false`. Tidak ada akun admin/MFA yang ditambahkan.
@@ -103,8 +103,9 @@ Happy-path UI tetap satu mint; polling hanya hidup di jalur tes.
 | Job `android-emulator` API 34 | run `46297966532` (head `792f1d5`), seluruh step success | **CI verified** |
 | Job `android-emulator` API 36 | idem | **CI verified** |
 | Gate 26 tes mandatory (`check-connected-results.mjs`) | step "Gate on the mandatory test manifest" success di kedua API — tak ada tes hilang/skip/gagal | **CI verified** |
-| `aSignedCapabilityIsBoundToItsMediaId` | ikut dijalankan dan lulus di kedua API (gate tidak akan hijau bila gagal) | **CI verified** |
+| `aSignedCapabilityIsBoundToItsMediaId` | versi baru (avatar `200` vs `401`, `post_photo` tanpa URL) belum dijalankan; run hijau di atas memakai versi sebelumnya | not verified |
 | ClamAV 1.4 memindai upload ke `clean` di runner | `awaitOwnerUrl`/`awaitServeable` lulus; `unscanned` akan timeout dan memerahkan job | **CI verified** (implisit; bukan log per file) |
+| EICAR lewat upload → scan → mint | `clamav.integration.test.ts` 11/11 lulus dengan clamd nyata di port 3310: baris jadi `quarantined`, mint `409 MEDIA_QUARANTINED`, redemption bertanda tangan sah `401 SIGNED_URL_REVOKED` tanpa `downloadUrl` | integration tested (lokal), CI belum |
 | Job lain: `backend`, `admin`, `android`, `media-integration`, `clamav-integration`, `postgres-integration`, `emulator-capability` | success | **CI verified** |
 | `connectedDebugAndroidTest` di mesin lokal (Windows) | tak dijalankan — Gradle 8.13 menolak JDK 25, hanya JDK 8/25 tersedia | **BLOCKED** lokal |
 | Pagar `quarantined`/`scan_failed` tetap menutup bytes | kode tidak diubah, tidak ada tes E2E baru untuk status itu | not verified |
