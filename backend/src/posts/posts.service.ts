@@ -235,11 +235,11 @@ export class PostsService {
       );
       const expected = dto.kind === 'video' ? ['post_video'] : ['post_photo'];
       for (const [index, mediaId] of mediaIds.entries()) {
-        const asset = await tx.query<{ id: string; purpose: string; post_id: string | null }>(
-          `SELECT id, purpose, post_id FROM media_assets WHERE id = $1 AND owner_id = $2 AND status = 'ready'`,
+        const asset = await tx.query<{ id: string; purpose: string; post_id: string | null; scan_status: string }>(
+          `SELECT id, purpose, post_id, scan_status FROM media_assets WHERE id = $1 AND owner_id = $2 AND status = 'ready'`,
           [mediaId, userId],
         );
-        if (!asset[0] || !expected.includes(asset[0].purpose) || asset[0].post_id) {
+        if (!asset[0] || !expected.includes(asset[0].purpose) || asset[0].post_id || asset[0].scan_status !== 'clean') {
           throw new UnprocessableEntityException({ code: 'MEDIA_NOT_ATTACHABLE', title: 'Media tidak dapat dilampirkan', detail: 'Media harus milik akun ini, sudah selesai diunggah, dan belum dipakai postingan lain.' });
         }
         await tx.query(`INSERT INTO post_media (post_id, media_id, sort_index) VALUES ($1, $2, $3)`, [postId, mediaId, index]);

@@ -196,3 +196,35 @@ test('signed bytes are re-checked at redemption, not only when minted', async ()
   const restored = await api.get(minted.body.url as string);
   assert.equal(restored.status, 200, JSON.stringify(restored.body));
 });
+
+test('a clean row sends a raced quarantine to redemption to be revoked', async () => {
+  const id = await readyMedia();
+  await setStates(id, 'clean', 'approved');
+
+  const minted = await getUrl(A.token, id);
+  assert.equal(minted.status, 200, JSON.stringify(minted.body));
+  assert.match(minted.body.url as string, /access\?expires=/);
+
+  // The scanner can finish between the row read and the mint. Pinning the race
+  // here means a future fix keeps this answer instead of silently moving it.
+  await setStates(id, 'quarantined', 'approved');
+  assert.equal((await api.get(minted.body.url as string)).body.code, 'SIGNED_URL_REVOKED');
+
+  await setStates(id, 'scan_failed', 'approved');
+  assert.equal((await api.get(minted.body.url as string)).body.code, 'SIGNED_URL_REVOKED');
+});
+
+test('attaching media never exposes a row the scan has not cleared', async () => {
+  const id = await readyMedia('post_photo');
+  await setStates(id, 'quarantined', 'not_required');
+
+  const attached = await api.post('/v1/posts').set(auth(A.token)).send({
+    kind: 'photo',
+    audience: 'public',
+    clientPostId: `p66_bad_scan_${Date.now()}`,
+    mediaIds: [id],
+  });
+  // FINDING: no scan gate here — 201 today. The direct URL is 404 for B while
+  // the post feed serves the media id, which is the gap this pins.
+  assert.equal(attached.status, 422, `attached a ${(await db.query(`SELECT scan_status FROM media_assets WHERE id = $1`, [id]))[0].scan_status} row`);
+});
