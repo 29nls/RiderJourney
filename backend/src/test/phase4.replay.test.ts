@@ -133,6 +133,9 @@ test('upload validation rejects size, type, and unverifiable content', async () 
 
 test('signed URLs gate private media by access and expiry', async () => {
   privateMedia = (await uploadImage(api, A.token, 'signed_private_0001')).id;
+  // Phase 6.6 refuses to attach a row the scanner has not cleared; a finished
+  // clean scan is modelled here before the post is created.
+  await db.query(`UPDATE media_assets SET scan_status = 'clean' WHERE id = $1`, [privateMedia]);
   const post = await api.post('/v1/posts').set(auth(A.token)).send({
     clientPostId: 'post_signed_private_0001', kind: 'photo', audience: 'private', mediaIds: [privateMedia],
   });
@@ -165,6 +168,7 @@ test('signed URLs gate private media by access and expiry', async () => {
   assert.equal(expiredResponse.body.code, 'SIGNED_URL_EXPIRED');
 
   const publicMedia = await uploadImage(api, A.token, 'signed_public_0001');
+  await db.query(`UPDATE media_assets SET scan_status = 'clean' WHERE id = $1`, [publicMedia.id]);
   const publicPost = await api.post('/v1/posts').set(auth(A.token)).send({
     clientPostId: 'post_signed_public_0001', kind: 'photo', audience: 'public', mediaIds: [publicMedia.id],
   });
@@ -384,6 +388,7 @@ test('notification preferences gate rows and push devices rotate', async () => {
 
 test('social data deletion removes posts, albums, media, and returns object keys', async () => {
   const media = await uploadImage(api, A.token, 'delete_media_0001');
+  await db.query(`UPDATE media_assets SET scan_status = 'clean' WHERE id = $1`, [media.id]);
   const post = await api.post('/v1/posts').set(auth(A.token)).send({
     clientPostId: 'post_delete_0001', kind: 'photo', audience: 'public', mediaIds: [media.id],
   });
