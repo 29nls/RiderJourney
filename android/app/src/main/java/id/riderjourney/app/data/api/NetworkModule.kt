@@ -60,6 +60,10 @@ object NetworkModule {
     @Singleton
     fun api(retrofit: Retrofit): RiderJourneyApi = retrofit.create(RiderJourneyApi::class.java)
 
+    @Provides
+    @Singleton
+    fun voiceApi(api: RiderJourneyApi): VoiceApi = api
+
     /** Bare OkHttpClient for presigned S3 PUT/GET — no Authorization header, no TokenAuthenticator. */
     @Provides
     @Singleton

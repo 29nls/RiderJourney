@@ -1,0 +1,1688 @@
+evidence_id: ev_b2ff5b2564a1c1640e0c71764e7814d122b9c2beb428be834cfd9efd4bfc0a69
+evidence_format: 2
+subject:
+  identity:
+    kind: file
+    sha256: 96cc782278b865a750ef7ba8062ca760d6ef11aaa7166296557d55b5b7105461
+    selection: null
+    format: apk
+    architecture: null
+  name: com.touringgo.apk
+  local_path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+provider:
+  id: jadx
+  name: JADX headless
+  version: 0.7.1
+analysis_profile: null
+predicate_type: rea.analysis
+operation: inspect_android_package
+parameters:
+  path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+raw_result:
+  server:
+    name: rea-jadx-bridge
+    version: "11"
+  bridge_sha256: 08de17c12c68adf077aaccba84c6d53b6c9ac86ff2d2e581e35b9b03618003f2
+  jar_sha256: 6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75
+  loaded:
+    state: LOADED
+    apk_path: /home/flowpa/.hermes/cache/scratch/rea-android-gvdCWO/target.apk
+    class_count: 23653
+    resource_count: 695
+    threads: 1
+    resources: full
+  calls[4]:
+    - operation: rea_jvm_status
+      input:
+      response:
+        content[1]{type,text}:
+          text,"{\"available_processors\":4,\"java_version\":\"25.0.5.1\",\"max_heap_bytes\":1931476992,\"metadata_scope\":\"parsed_members\",\"engine_reported_version\":\"0.7.1\"}"
+        isError: false
+    - operation: load_apk
+      input:
+        path: /home/flowpa/.hermes/cache/scratch/rea-android-gvdCWO/target.apk
+        threads: 1
+        resources: full
+      response:
+        content[1]{type,text}:
+          text,"{\"state\":\"LOADED\",\"apk_path\":\"/home/flowpa/.hermes/cache/scratch/rea-android-gvdCWO/target.apk\",\"class_count\":23653,\"raw_class_count\":23653,\"resource_count\":695,\"load_duration_ms\":19888,\"decompile_timeout_ms\":90000,\"threads\":1,\"code_cache_size\":64,\"resources\":\"full\"}"
+        isError: false
+    - operation: get_app_info
+      input:
+      response:
+        content[1]{type,text}:
+          text,"{\"package\":\"com.touringgo\",\"version_name\":\"2.0.2\",\"version_code\":\"54\",\"min_sdk\":\"26\",\"target_sdk\":\"36\",\"permissions\":[\"android.permission.INTERNET\",\"android.permission.ACCESS_NETWORK_STATE\",\"android.permission.CHANGE_NETWORK_STATE\",\"com.google.android.gms.permission.AD_ID\",\"android.permission.ACCESS_FINE_LOCATION\",\"android.permission.ACCESS_COARSE_LOCATION\",\"android.permission.ACCESS_BACKGROUND_LOCATION\",\"android.permission.RECORD_AUDIO\",\"android.permission.MODIFY_AUDIO_SETTINGS\",\"android.permission.BLUETOOTH\",\"android.permission.BLUETOOTH_CONNECT\",\"android.permission.FOREGROUND_SERVICE\",\"android.permission.FOREGROUND_SERVICE_LOCATION\",\"android.permission.FOREGROUND_SERVICE_DATA_SYNC\",\"android.permission.FOREGROUND_SERVICE_MICROPHONE\",\"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK\",\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\",\"android.permission.FOREGROUND_SERVICE_CAMERA\",\"android.permission.POST_NOTIFICATIONS\",\"android.permission.READ_MEDIA_AUDIO\",\"android.permission.READ_EXTERNAL_STORAGE\",\"android.permission.WAKE_LOCK\",\"android.permission.CAMERA\",\"com.android.vending.BILLING\",\"com.google.android.c2dm.permission.RECEIVE\",\"android.permission.ACCESS_ADSERVICES_AD_ID\",\"android.permission.ACCESS_ADSERVICES_ATTRIBUTION\",\"android.permission.ACCESS_ADSERVICES_TOPICS\",\"android.permission.ACCESS_WIFI_STATE\",\"com.google.android.providers.gsf.permission.READ_GSERVICES\",\"com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\",\"com.android.vending.CHECK_LICENSE\"]}"
+        isError: false
+    - operation: get_android_manifest
+      input:
+      response:
+        content[1]{type,text}:
+          text,"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:versionCode=\"54\"\n    android:versionName=\"2.0.2\"\n    android:compileSdkVersion=\"36\"\n    android:compileSdkVersionCodename=\"16\"\n    android:requiredSplitTypes=\"base__abi,base__density\"\n    android:splitTypes=\"\"\n    package=\"com.touringgo\"\n    platformBuildVersionCode=\"36\"\n    platformBuildVersionName=\"16\">\n    <uses-sdk\n        android:minSdkVersion=\"26\"\n        android:targetSdkVersion=\"36\"/>\n    <uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>\n    <uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>\n    <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_BACKGROUND_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\"/>\n    <uses-permission\n        android:name=\"android.permission.BLUETOOTH\"\n        android:maxSdkVersion=\"30\"/>\n    <uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_DATA_SYNC\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MICROPHONE\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_CAMERA\"/>\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/>\n    <uses-permission android:name=\"android.permission.READ_MEDIA_AUDIO\"/>\n    <uses-permission\n        android:name=\"android.permission.READ_EXTERNAL_STORAGE\"\n        android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.WAKE_LOCK\"/>\n    <uses-permission android:name=\"android.permission.CAMERA\"/>\n    <uses-feature\n        android:name=\"android.hardware.location.gps\"\n        android:required=\"true\"/>\n    <uses-feature\n        android:name=\"android.hardware.microphone\"\n        android:required=\"false\"/>\n    <queries>\n        <package android:name=\"com.google.android.apps.maps\"/>\n        <intent>\n            <action android:name=\"com.android.vending.billing.InAppBillingService.BIND\"/>\n        </intent>\n        <intent>\n            <action android:name=\"com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND\"/>\n        </intent>\n        <intent>\n            <action android:name=\"android.intent.action.VIEW\"/>\n            <category android:name=\"android.intent.category.BROWSABLE\"/>\n            <data android:scheme=\"https\"/>\n        </intent>\n        <intent>\n            <action android:name=\"android.support.customtabs.action.CustomTabsService\"/>\n        </intent>\n    </queries>\n    <uses-permission android:name=\"com.android.vending.BILLING\"/>\n    <uses-permission android:name=\"com.google.android.c2dm.permission.RECEIVE\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_AD_ID\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_ATTRIBUTION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_TOPICS\"/>\n    <uses-feature\n        android:glEsVersion=\"0x30000\"\n        android:required=\"true\"/>\n    <uses-feature\n        android:name=\"android.hardware.wifi\"\n        android:required=\"false\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>\n    <uses-permission android:name=\"com.google.android.providers.gsf.permission.READ_GSERVICES\"/>\n    <permission\n        android:name=\"com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\"\n        android:protectionLevel=\"signature\"/>\n    <uses-permission android:name=\"com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\"/>\n    <application\n        android:theme=\"@style/Theme.TouringGo\"\n        android:label=\"@string/app_name\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:name=\"com.pairip.application.Application\"\n        android:allowBackup=\"false\"\n        android:largeHeap=\"true\"\n        android:supportsRtl=\"true\"\n        android:extractNativeLibs=\"false\"\n        android:fullBackupContent=\"@xml/backup_rules\"\n        android:usesCleartextTraffic=\"true\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:dataExtractionRules=\"@xml/data_extraction_rules\">\n        <meta-data\n            android:name=\"com.google.android.gms.ads.APPLICATION_ID\"\n            android:value=\"ca-app-pub-6934803547384542~5566329040\"/>\n        <meta-data\n            android:name=\"com.google.firebase.messaging.default_notification_icon\"\n            android:resource=\"0x7f080120\"/>\n        <meta-data\n            android:name=\"com.google.firebase.messaging.default_notification_color\"\n            android:resource=\"@color/notification_accent\"/>\n        <meta-data\n            android:name=\"com.google.android.geo.API_KEY\"\n            android:value=\"@string/google_maps_key\"/>\n        <activity\n            android:theme=\"@style/Theme.TouringGo.Splash\"\n            android:name=\"com.touringgo.app.MainActivity\"\n            android:exported=\"true\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden\"\n            android:windowSoftInputMode=\"adjustResize\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\"/>\n                <category android:name=\"android.intent.category.LAUNCHER\"/>\n            </intent-filter>\n        </activity>\n        <service\n            android:name=\"com.touringgo.app.service.LocationService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"location\"/>\n        <service\n            android:name=\"com.touringgo.app.service.VoiceService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"microphone|dataSync\"/>\n        <service\n            android:name=\"com.touringgo.app.service.TouringGoMessagingService\"\n            android:exported=\"false\">\n            <intent-filter>\n                <action android:name=\"com.google.firebase.MESSAGING_EVENT\"/>\n            </intent-filter>\n        </service>\n        <service\n            android:name=\"com.touringgo.app.service.MusicPlayerService\"\n            android:exported=\"true\"\n            android:foregroundServiceType=\"mediaPlayback\">\n            <intent-filter>\n                <action android:name=\"androidx.media3.session.MediaSessionService\"/>\n            </intent-filter>\n        </service>\n        <service\n            android:name=\"com.touringgo.app.service.ScreenRecordService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"microphone|mediaProjection\"/>\n        <service\n            android:name=\"io.livekit.android.room.track.screencapture.ScreenCaptureService\"\n            android:enabled=\"true\"\n            android:stopWithTask=\"true\"\n            android:foregroundServiceType=\"mediaProjection\"/>\n        <service\n            android:name=\"androidx.camera.core.impl.MetadataHolderService\"\n            android:enabled=\"false\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER\"\n                android:value=\"androidx.camera.camera2.Camera2Config$DefaultProvider\"/>\n        </service>\n        <uses-library\n            android:name=\"org.apache.http.legacy\"\n            android:required=\"false\"/>\n        <meta-data\n            android:name=\"com.google.android.play.billingclient.version\"\n            android:value=\"8.0.0\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.android.billingclient.api.ProxyBillingActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.android.billingclient.api.ProxyBillingActivityV2\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <service\n            android:name=\"com.google.firebase.components.ComponentDiscoveryService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.auth.ktx.FirebaseAuthLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.auth.FirebaseAuthRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.ktx.FirebaseStorageLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.FirebaseStorageKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.StorageRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.ktx.FirebaseFirestoreLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.FirebaseFirestoreKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.FirestoreRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.ktx.FirebaseMessagingLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.ktx.FirebaseConfigLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n        </service>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.firebase.auth.internal.GenericIdpActivity\"\n            android:exported=\"true\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\"/>\n                <category android:name=\"android.intent.category.DEFAULT\"/>\n                <category android:name=\"android.intent.category.BROWSABLE\"/>\n                <data\n                    android:scheme=\"genericidp\"\n                    android:host=\"firebase.auth\"\n                    android:path=\"/\"/>\n            </intent-filter>\n        </activity>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.firebase.auth.internal.RecaptchaActivity\"\n            android:exported=\"true\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\"/>\n                <category android:name=\"android.intent.category.DEFAULT\"/>\n                <category android:name=\"android.intent.category.BROWSABLE\"/>\n                <data\n                    android:scheme=\"recaptcha\"\n                    android:host=\"firebase.auth\"\n                    android:path=\"/\"/>\n            </intent-filter>\n        </activity>\n        <service\n            android:name=\"androidx.credentials.playservices.CredentialProviderMetadataHolder\"\n            android:enabled=\"true\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"androidx.credentials.CREDENTIAL_PROVIDER_KEY\"\n                android:value=\"androidx.credentials.playservices.CredentialProviderPlayServicesImpl\"/>\n        </service>\n        <activity\n            android:theme=\"@style/Theme.Hidden\"\n            android:name=\"androidx.credentials.playservices.HiddenActivity\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden\"\n            android:fitsSystemWindows=\"true\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.auth.api.signin.internal.SignInHubActivity\"\n            android:exported=\"false\"\n            android:excludeFromRecents=\"true\"/>\n        <service\n            android:name=\"com.google.android.gms.auth.api.signin.RevocationBoundService\"\n            android:permission=\"com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION\"\n            android:exported=\"true\"\n            android:visibleToInstantApps=\"true\"/>\n        <service\n            android:name=\"com.google.mlkit.common.internal.MlKitComponentDiscoveryService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.vision.segmentation.subject.internal.SubjectSegmentationRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n        </service>\n        <provider\n            android:name=\"com.google.mlkit.common.internal.MlKitInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.mlkitinitprovider\"\n            android:initOrder=\"99\"/>\n        <receiver\n            android:name=\"com.google.firebase.iid.FirebaseInstanceIdReceiver\"\n            android:permission=\"com.google.android.c2dm.permission.SEND\"\n            android:exported=\"true\">\n            <intent-filter>\n                <action android:name=\"com.google.android.c2dm.intent.RECEIVE\"/>\n            </intent-filter>\n            <meta-data\n                android:name=\"com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED\"\n                android:value=\"true\"/>\n        </receiver>\n        <service\n            android:name=\"com.google.firebase.messaging.FirebaseMessagingService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <intent-filter android:priority=\"-500\">\n                <action android:name=\"com.google.firebase.MESSAGING_EVENT\"/>\n            </intent-filter>\n        </service>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.common.api.GoogleApiActivity\"\n            android:exported=\"false\"/>\n        <provider\n            android:name=\"com.google.firebase.provider.FirebaseInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.firebaseinitprovider\"\n            android:initOrder=\"100\"\n            android:directBootAware=\"true\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent\"\n            android:name=\"com.google.android.gms.ads.AdActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <provider\n            android:name=\"com.google.android.gms.ads.MobileAdsInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.mobileadsinitprovider\"\n            android:initOrder=\"100\"/>\n        <service\n            android:name=\"com.google.android.gms.ads.AdService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"/>\n        <activity\n            android:name=\"com.google.android.gms.ads.OutOfContextTestingActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.ads.NotificationHandlerActivity\"\n            android:exported=\"false\"\n            android:taskAffinity=\"\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\"/>\n        <property\n            android:name=\"android.adservices.AD_SERVICES_CONFIG\"\n            android:resource=\"@xml/gma_ad_services_config\"/>\n        <provider\n            android:name=\"androidx.startup.InitializationProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.androidx-startup\">\n            <meta-data\n                android:name=\"androidx.work.WorkManagerInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.emoji2.text.EmojiCompatInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.lifecycle.ProcessLifecycleInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.profileinstaller.ProfileInstallerInitializer\"\n                android:value=\"androidx.startup\"/>\n        </provider>\n        <service\n            android:name=\"androidx.work.impl.background.systemalarm.SystemAlarmService\"\n            android:enabled=\"@bool/enable_system_alarm_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <service\n            android:name=\"androidx.work.impl.background.systemjob.SystemJobService\"\n            android:permission=\"android.permission.BIND_JOB_SERVICE\"\n            android:enabled=\"@bool/enable_system_job_service_default\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\"/>\n        <service\n            android:name=\"androidx.work.impl.foreground.SystemForegroundService\"\n            android:enabled=\"@bool/enable_system_foreground_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <receiver\n            android:name=\"androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.ACTION_POWER_CONNECTED\"/>\n                <action android:name=\"android.intent.action.ACTION_POWER_DISCONNECTED\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.BATTERY_OKAY\"/>\n                <action android:name=\"android.intent.action.BATTERY_LOW\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.DEVICE_STORAGE_LOW\"/>\n                <action android:name=\"android.intent.action.DEVICE_STORAGE_OK\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.net.conn.CONNECTIVITY_CHANGE\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.RescheduleReceiver\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.BOOT_COMPLETED\"/>\n                <action android:name=\"android.intent.action.TIME_SET\"/>\n                <action android:name=\"android.intent.action.TIMEZONE_CHANGED\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver\"\n            android:enabled=\"@bool/enable_system_alarm_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.work.impl.background.systemalarm.UpdateProxies\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.diagnostics.DiagnosticsReceiver\"\n            android:permission=\"android.permission.DUMP\"\n            android:enabled=\"true\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.work.diagnostics.REQUEST_DIAGNOSTICS\"/>\n            </intent-filter>\n        </receiver>\n        <service\n            android:name=\"androidx.room.MultiInstanceInvalidationService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\"/>\n        <uses-library\n            android:name=\"android.ext.adservices\"\n            android:required=\"false\"/>\n        <meta-data\n            android:name=\"com.google.android.gms.version\"\n            android:value=\"@integer/google_play_services_version\"/>\n        <service\n            android:name=\"com.google.android.datatransport.runtime.backends.TransportBackendDiscovery\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"backend:com.google.android.datatransport.cct.CctBackendFactory\"\n                android:value=\"cct\"/>\n        </service>\n        <receiver\n            android:name=\"androidx.profileinstaller.ProfileInstallReceiver\"\n            android:permission=\"android.permission.DUMP\"\n            android:enabled=\"true\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.INSTALL_PROFILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.SKIP_FILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.SAVE_PROFILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.BENCHMARK_OPERATION\"/>\n            </intent-filter>\n        </receiver>\n        <service\n            android:name=\"com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService\"\n            android:permission=\"android.permission.BIND_JOB_SERVICE\"\n            android:exported=\"false\"/>\n        <receiver\n            android:name=\"com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver\"\n            android:exported=\"false\"/>\n        <activity\n            android:theme=\"@style/Theme.PlayCore.Transparent\"\n            android:name=\"com.google.android.play.core.common.PlayCoreDialogWrapperActivity\"\n            android:exported=\"false\"\n            android:stateNotNeeded=\"true\"/>\n        <activity\n            android:name=\"com.pairip.licensecheck.LicenseActivity\"\n            android:exported=\"false\"/>\n        <meta-data\n            android:name=\"com.android.vending.splits.required\"\n            android:value=\"true\"/>\n        <meta-data\n            android:name=\"com.android.stamp.source\"\n            android:value=\"https://play.google.com/store\"/>\n        <meta-data\n            android:name=\"com.android.stamp.type\"\n            android:value=\"STAMP_TYPE_DISTRIBUTION_APK\"/>\n        <meta-data\n            android:name=\"com.android.vending.splits\"\n            android:resource=\"@xml/splits0\"/>\n        <meta-data\n            android:name=\"com.android.vending.derived.apk.id\"\n            android:value=\"3\"/>\n    </application>\n    <uses-permission android:name=\"com.android.vending.CHECK_LICENSE\"/>\n</manifest>"
+        isError: false
+normalized_result:
+  engine:
+    name: jadx-headless-mcp
+    version: 0.7.1
+    artifact_sha256: 6e5eacf500b64292bfb73c49797c1958f6ee44646e43e868039ae7feb573ff75
+    source_revision: 5844800a486d2248fa949b74c9896285f5b54de2
+    worker_count: 1
+    heap_limit_mib: 1842
+  package_name: com.touringgo
+  version_name: 2.0.2
+  version_code: "54"
+  min_sdk: "26"
+  target_sdk: "36"
+  permissions[32]: android.permission.INTERNET,android.permission.ACCESS_NETWORK_STATE,android.permission.CHANGE_NETWORK_STATE,com.google.android.gms.permission.AD_ID,android.permission.ACCESS_FINE_LOCATION,android.permission.ACCESS_COARSE_LOCATION,android.permission.ACCESS_BACKGROUND_LOCATION,android.permission.RECORD_AUDIO,android.permission.MODIFY_AUDIO_SETTINGS,android.permission.BLUETOOTH,android.permission.BLUETOOTH_CONNECT,android.permission.FOREGROUND_SERVICE,android.permission.FOREGROUND_SERVICE_LOCATION,android.permission.FOREGROUND_SERVICE_DATA_SYNC,android.permission.FOREGROUND_SERVICE_MICROPHONE,android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK,android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION,android.permission.FOREGROUND_SERVICE_CAMERA,android.permission.POST_NOTIFICATIONS,android.permission.READ_MEDIA_AUDIO,android.permission.READ_EXTERNAL_STORAGE,android.permission.WAKE_LOCK,android.permission.CAMERA,com.android.vending.BILLING,com.google.android.c2dm.permission.RECEIVE,android.permission.ACCESS_ADSERVICES_AD_ID,android.permission.ACCESS_ADSERVICES_ATTRIBUTION,android.permission.ACCESS_ADSERVICES_TOPICS,android.permission.ACCESS_WIFI_STATE,com.google.android.providers.gsf.permission.READ_GSERVICES,com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION,com.android.vending.CHECK_LICENSE
+  manifest:
+    status: complete
+    text: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    android:versionCode=\"54\"\n    android:versionName=\"2.0.2\"\n    android:compileSdkVersion=\"36\"\n    android:compileSdkVersionCodename=\"16\"\n    android:requiredSplitTypes=\"base__abi,base__density\"\n    android:splitTypes=\"\"\n    package=\"com.touringgo\"\n    platformBuildVersionCode=\"36\"\n    platformBuildVersionName=\"16\">\n    <uses-sdk\n        android:minSdkVersion=\"26\"\n        android:targetSdkVersion=\"36\"/>\n    <uses-permission android:name=\"android.permission.INTERNET\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>\n    <uses-permission android:name=\"android.permission.CHANGE_NETWORK_STATE\"/>\n    <uses-permission android:name=\"com.google.android.gms.permission.AD_ID\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_BACKGROUND_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>\n    <uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\"/>\n    <uses-permission\n        android:name=\"android.permission.BLUETOOTH\"\n        android:maxSdkVersion=\"30\"/>\n    <uses-permission android:name=\"android.permission.BLUETOOTH_CONNECT\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_LOCATION\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_DATA_SYNC\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MICROPHONE\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\"/>\n    <uses-permission android:name=\"android.permission.FOREGROUND_SERVICE_CAMERA\"/>\n    <uses-permission android:name=\"android.permission.POST_NOTIFICATIONS\"/>\n    <uses-permission android:name=\"android.permission.READ_MEDIA_AUDIO\"/>\n    <uses-permission\n        android:name=\"android.permission.READ_EXTERNAL_STORAGE\"\n        android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.WAKE_LOCK\"/>\n    <uses-permission android:name=\"android.permission.CAMERA\"/>\n    <uses-feature\n        android:name=\"android.hardware.location.gps\"\n        android:required=\"true\"/>\n    <uses-feature\n        android:name=\"android.hardware.microphone\"\n        android:required=\"false\"/>\n    <queries>\n        <package android:name=\"com.google.android.apps.maps\"/>\n        <intent>\n            <action android:name=\"com.android.vending.billing.InAppBillingService.BIND\"/>\n        </intent>\n        <intent>\n            <action android:name=\"com.google.android.apps.play.billingtestcompanion.BillingOverrideService.BIND\"/>\n        </intent>\n        <intent>\n            <action android:name=\"android.intent.action.VIEW\"/>\n            <category android:name=\"android.intent.category.BROWSABLE\"/>\n            <data android:scheme=\"https\"/>\n        </intent>\n        <intent>\n            <action android:name=\"android.support.customtabs.action.CustomTabsService\"/>\n        </intent>\n    </queries>\n    <uses-permission android:name=\"com.android.vending.BILLING\"/>\n    <uses-permission android:name=\"com.google.android.c2dm.permission.RECEIVE\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_AD_ID\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_ATTRIBUTION\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_ADSERVICES_TOPICS\"/>\n    <uses-feature\n        android:glEsVersion=\"0x30000\"\n        android:required=\"true\"/>\n    <uses-feature\n        android:name=\"android.hardware.wifi\"\n        android:required=\"false\"/>\n    <uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>\n    <uses-permission android:name=\"com.google.android.providers.gsf.permission.READ_GSERVICES\"/>\n    <permission\n        android:name=\"com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\"\n        android:protectionLevel=\"signature\"/>\n    <uses-permission android:name=\"com.touringgo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION\"/>\n    <application\n        android:theme=\"@style/Theme.TouringGo\"\n        android:label=\"@string/app_name\"\n        android:icon=\"@mipmap/ic_launcher\"\n        android:name=\"com.pairip.application.Application\"\n        android:allowBackup=\"false\"\n        android:largeHeap=\"true\"\n        android:supportsRtl=\"true\"\n        android:extractNativeLibs=\"false\"\n        android:fullBackupContent=\"@xml/backup_rules\"\n        android:usesCleartextTraffic=\"true\"\n        android:appComponentFactory=\"androidx.core.app.CoreComponentFactory\"\n        android:dataExtractionRules=\"@xml/data_extraction_rules\">\n        <meta-data\n            android:name=\"com.google.android.gms.ads.APPLICATION_ID\"\n            android:value=\"ca-app-pub-6934803547384542~5566329040\"/>\n        <meta-data\n            android:name=\"com.google.firebase.messaging.default_notification_icon\"\n            android:resource=\"0x7f080120\"/>\n        <meta-data\n            android:name=\"com.google.firebase.messaging.default_notification_color\"\n            android:resource=\"@color/notification_accent\"/>\n        <meta-data\n            android:name=\"com.google.android.geo.API_KEY\"\n            android:value=\"@string/google_maps_key\"/>\n        <activity\n            android:theme=\"@style/Theme.TouringGo.Splash\"\n            android:name=\"com.touringgo.app.MainActivity\"\n            android:exported=\"true\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden\"\n            android:windowSoftInputMode=\"adjustResize\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.MAIN\"/>\n                <category android:name=\"android.intent.category.LAUNCHER\"/>\n            </intent-filter>\n        </activity>\n        <service\n            android:name=\"com.touringgo.app.service.LocationService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"location\"/>\n        <service\n            android:name=\"com.touringgo.app.service.VoiceService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"microphone|dataSync\"/>\n        <service\n            android:name=\"com.touringgo.app.service.TouringGoMessagingService\"\n            android:exported=\"false\">\n            <intent-filter>\n                <action android:name=\"com.google.firebase.MESSAGING_EVENT\"/>\n            </intent-filter>\n        </service>\n        <service\n            android:name=\"com.touringgo.app.service.MusicPlayerService\"\n            android:exported=\"true\"\n            android:foregroundServiceType=\"mediaPlayback\">\n            <intent-filter>\n                <action android:name=\"androidx.media3.session.MediaSessionService\"/>\n            </intent-filter>\n        </service>\n        <service\n            android:name=\"com.touringgo.app.service.ScreenRecordService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:foregroundServiceType=\"microphone|mediaProjection\"/>\n        <service\n            android:name=\"io.livekit.android.room.track.screencapture.ScreenCaptureService\"\n            android:enabled=\"true\"\n            android:stopWithTask=\"true\"\n            android:foregroundServiceType=\"mediaProjection\"/>\n        <service\n            android:name=\"androidx.camera.core.impl.MetadataHolderService\"\n            android:enabled=\"false\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER\"\n                android:value=\"androidx.camera.camera2.Camera2Config$DefaultProvider\"/>\n        </service>\n        <uses-library\n            android:name=\"org.apache.http.legacy\"\n            android:required=\"false\"/>\n        <meta-data\n            android:name=\"com.google.android.play.billingclient.version\"\n            android:value=\"8.0.0\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.android.billingclient.api.ProxyBillingActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.android.billingclient.api.ProxyBillingActivityV2\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <service\n            android:name=\"com.google.firebase.components.ComponentDiscoveryService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.auth.ktx.FirebaseAuthLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.auth.FirebaseAuthRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.ktx.FirebaseStorageLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.FirebaseStorageKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.storage.StorageRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.ktx.FirebaseFirestoreLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.FirebaseFirestoreKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.firestore.FirestoreRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.ktx.FirebaseMessagingLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.ktx.FirebaseConfigLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n        </service>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.firebase.auth.internal.GenericIdpActivity\"\n            android:exported=\"true\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\"/>\n                <category android:name=\"android.intent.category.DEFAULT\"/>\n                <category android:name=\"android.intent.category.BROWSABLE\"/>\n                <data\n                    android:scheme=\"genericidp\"\n                    android:host=\"firebase.auth\"\n                    android:path=\"/\"/>\n            </intent-filter>\n        </activity>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.firebase.auth.internal.RecaptchaActivity\"\n            android:exported=\"true\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.VIEW\"/>\n                <category android:name=\"android.intent.category.DEFAULT\"/>\n                <category android:name=\"android.intent.category.BROWSABLE\"/>\n                <data\n                    android:scheme=\"recaptcha\"\n                    android:host=\"firebase.auth\"\n                    android:path=\"/\"/>\n            </intent-filter>\n        </activity>\n        <service\n            android:name=\"androidx.credentials.playservices.CredentialProviderMetadataHolder\"\n            android:enabled=\"true\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"androidx.credentials.CREDENTIAL_PROVIDER_KEY\"\n                android:value=\"androidx.credentials.playservices.CredentialProviderPlayServicesImpl\"/>\n        </service>\n        <activity\n            android:theme=\"@style/Theme.Hidden\"\n            android:name=\"androidx.credentials.playservices.HiddenActivity\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:configChanges=\"screenSize|screenLayout|orientation|keyboardHidden\"\n            android:fitsSystemWindows=\"true\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.auth.api.signin.internal.SignInHubActivity\"\n            android:exported=\"false\"\n            android:excludeFromRecents=\"true\"/>\n        <service\n            android:name=\"com.google.android.gms.auth.api.signin.RevocationBoundService\"\n            android:permission=\"com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION\"\n            android:exported=\"true\"\n            android:visibleToInstantApps=\"true\"/>\n        <service\n            android:name=\"com.google.mlkit.common.internal.MlKitComponentDiscoveryService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.vision.segmentation.subject.internal.SubjectSegmentationRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n            <meta-data\n                android:name=\"com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar\"\n                android:value=\"com.google.firebase.components.ComponentRegistrar\"/>\n        </service>\n        <provider\n            android:name=\"com.google.mlkit.common.internal.MlKitInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.mlkitinitprovider\"\n            android:initOrder=\"99\"/>\n        <receiver\n            android:name=\"com.google.firebase.iid.FirebaseInstanceIdReceiver\"\n            android:permission=\"com.google.android.c2dm.permission.SEND\"\n            android:exported=\"true\">\n            <intent-filter>\n                <action android:name=\"com.google.android.c2dm.intent.RECEIVE\"/>\n            </intent-filter>\n            <meta-data\n                android:name=\"com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED\"\n                android:value=\"true\"/>\n        </receiver>\n        <service\n            android:name=\"com.google.firebase.messaging.FirebaseMessagingService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\">\n            <intent-filter android:priority=\"-500\">\n                <action android:name=\"com.google.firebase.MESSAGING_EVENT\"/>\n            </intent-filter>\n        </service>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.common.api.GoogleApiActivity\"\n            android:exported=\"false\"/>\n        <provider\n            android:name=\"com.google.firebase.provider.FirebaseInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.firebaseinitprovider\"\n            android:initOrder=\"100\"\n            android:directBootAware=\"true\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent\"\n            android:name=\"com.google.android.gms.ads.AdActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <provider\n            android:name=\"com.google.android.gms.ads.MobileAdsInitProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.mobileadsinitprovider\"\n            android:initOrder=\"100\"/>\n        <service\n            android:name=\"com.google.android.gms.ads.AdService\"\n            android:enabled=\"true\"\n            android:exported=\"false\"/>\n        <activity\n            android:name=\"com.google.android.gms.ads.OutOfContextTestingActivity\"\n            android:exported=\"false\"\n            android:configChanges=\"smallestScreenSize|screenSize|uiMode|screenLayout|orientation|keyboardHidden|keyboard\"/>\n        <activity\n            android:theme=\"@android:style/Theme.Translucent.NoTitleBar\"\n            android:name=\"com.google.android.gms.ads.NotificationHandlerActivity\"\n            android:exported=\"false\"\n            android:taskAffinity=\"\"\n            android:excludeFromRecents=\"true\"\n            android:launchMode=\"singleTask\"/>\n        <property\n            android:name=\"android.adservices.AD_SERVICES_CONFIG\"\n            android:resource=\"@xml/gma_ad_services_config\"/>\n        <provider\n            android:name=\"androidx.startup.InitializationProvider\"\n            android:exported=\"false\"\n            android:authorities=\"com.touringgo.androidx-startup\">\n            <meta-data\n                android:name=\"androidx.work.WorkManagerInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.emoji2.text.EmojiCompatInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.lifecycle.ProcessLifecycleInitializer\"\n                android:value=\"androidx.startup\"/>\n            <meta-data\n                android:name=\"androidx.profileinstaller.ProfileInstallerInitializer\"\n                android:value=\"androidx.startup\"/>\n        </provider>\n        <service\n            android:name=\"androidx.work.impl.background.systemalarm.SystemAlarmService\"\n            android:enabled=\"@bool/enable_system_alarm_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <service\n            android:name=\"androidx.work.impl.background.systemjob.SystemJobService\"\n            android:permission=\"android.permission.BIND_JOB_SERVICE\"\n            android:enabled=\"@bool/enable_system_job_service_default\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\"/>\n        <service\n            android:name=\"androidx.work.impl.foreground.SystemForegroundService\"\n            android:enabled=\"@bool/enable_system_foreground_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <receiver\n            android:name=\"androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver\"\n            android:enabled=\"true\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\"/>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.ACTION_POWER_CONNECTED\"/>\n                <action android:name=\"android.intent.action.ACTION_POWER_DISCONNECTED\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.BATTERY_OKAY\"/>\n                <action android:name=\"android.intent.action.BATTERY_LOW\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.DEVICE_STORAGE_LOW\"/>\n                <action android:name=\"android.intent.action.DEVICE_STORAGE_OK\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.net.conn.CONNECTIVITY_CHANGE\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.RescheduleReceiver\"\n            android:enabled=\"false\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"android.intent.action.BOOT_COMPLETED\"/>\n                <action android:name=\"android.intent.action.TIME_SET\"/>\n                <action android:name=\"android.intent.action.TIMEZONE_CHANGED\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver\"\n            android:enabled=\"@bool/enable_system_alarm_service_default\"\n            android:exported=\"false\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.work.impl.background.systemalarm.UpdateProxies\"/>\n            </intent-filter>\n        </receiver>\n        <receiver\n            android:name=\"androidx.work.impl.diagnostics.DiagnosticsReceiver\"\n            android:permission=\"android.permission.DUMP\"\n            android:enabled=\"true\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.work.diagnostics.REQUEST_DIAGNOSTICS\"/>\n            </intent-filter>\n        </receiver>\n        <service\n            android:name=\"androidx.room.MultiInstanceInvalidationService\"\n            android:exported=\"false\"\n            android:directBootAware=\"true\"/>\n        <uses-library\n            android:name=\"android.ext.adservices\"\n            android:required=\"false\"/>\n        <meta-data\n            android:name=\"com.google.android.gms.version\"\n            android:value=\"@integer/google_play_services_version\"/>\n        <service\n            android:name=\"com.google.android.datatransport.runtime.backends.TransportBackendDiscovery\"\n            android:exported=\"false\">\n            <meta-data\n                android:name=\"backend:com.google.android.datatransport.cct.CctBackendFactory\"\n                android:value=\"cct\"/>\n        </service>\n        <receiver\n            android:name=\"androidx.profileinstaller.ProfileInstallReceiver\"\n            android:permission=\"android.permission.DUMP\"\n            android:enabled=\"true\"\n            android:exported=\"true\"\n            android:directBootAware=\"false\">\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.INSTALL_PROFILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.SKIP_FILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.SAVE_PROFILE\"/>\n            </intent-filter>\n            <intent-filter>\n                <action android:name=\"androidx.profileinstaller.action.BENCHMARK_OPERATION\"/>\n            </intent-filter>\n        </receiver>\n        <service\n            android:name=\"com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService\"\n            android:permission=\"android.permission.BIND_JOB_SERVICE\"\n            android:exported=\"false\"/>\n        <receiver\n            android:name=\"com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver\"\n            android:exported=\"false\"/>\n        <activity\n            android:theme=\"@style/Theme.PlayCore.Transparent\"\n            android:name=\"com.google.android.play.core.common.PlayCoreDialogWrapperActivity\"\n            android:exported=\"false\"\n            android:stateNotNeeded=\"true\"/>\n        <activity\n            android:name=\"com.pairip.licensecheck.LicenseActivity\"\n            android:exported=\"false\"/>\n        <meta-data\n            android:name=\"com.android.vending.splits.required\"\n            android:value=\"true\"/>\n        <meta-data\n            android:name=\"com.android.stamp.source\"\n            android:value=\"https://play.google.com/store\"/>\n        <meta-data\n            android:name=\"com.android.stamp.type\"\n            android:value=\"STAMP_TYPE_DISTRIBUTION_APK\"/>\n        <meta-data\n            android:name=\"com.android.vending.splits\"\n            android:resource=\"@xml/splits0\"/>\n        <meta-data\n            android:name=\"com.android.vending.derived.apk.id\"\n            android:value=\"3\"/>\n    </application>\n    <uses-permission android:name=\"com.android.vending.CHECK_LICENSE\"/>\n</manifest>"
+    reported_total_bytes: null
+  components:
+    status: complete
+    items[47]:
+      - kind: activity
+        declared_name: com.touringgo.app.MainActivity
+        name: com.touringgo.app.MainActivity
+        exported: true
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: android.intent.action.MAIN
+        categories[1]: android.intent.category.LAUNCHER
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 0
+        location:
+          line: 107
+          column: 9
+          offset: 5499
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 113
+              column: 13
+              offset: 5816
+            priority: null
+            actions[1]: android.intent.action.MAIN
+            categories[1]: android.intent.category.LAUNCHER
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: com.touringgo.app.service.LocationService
+        name: com.touringgo.app.service.LocationService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: location
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 1
+        location:
+          line: 118
+          column: 9
+          offset: 6033
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.touringgo.app.service.VoiceService
+        name: com.touringgo.app.service.VoiceService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: microphone|dataSync
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 2
+        location:
+          line: 123
+          column: 9
+          offset: 6246
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.touringgo.app.service.TouringGoMessagingService
+        name: com.touringgo.app.service.TouringGoMessagingService
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: com.google.firebase.MESSAGING_EVENT
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 3
+        location:
+          line: 128
+          column: 9
+          offset: 6467
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 131
+              column: 13
+              offset: 6605
+            priority: null
+            actions[1]: com.google.firebase.MESSAGING_EVENT
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: com.touringgo.app.service.MusicPlayerService
+        name: com.touringgo.app.service.MusicPlayerService
+        exported: true
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: androidx.media3.session.MediaSessionService
+        categories: []
+        foreground_service_type: mediaPlayback
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 4
+        location:
+          line: 135
+          column: 9
+          offset: 6754
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 139
+              column: 13
+              offset: 6942
+            priority: null
+            actions[1]: androidx.media3.session.MediaSessionService
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: com.touringgo.app.service.ScreenRecordService
+        name: com.touringgo.app.service.ScreenRecordService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: microphone|mediaProjection
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 5
+        location:
+          line: 143
+          column: 9
+          offset: 7099
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: io.livekit.android.room.track.screencapture.ScreenCaptureService
+        name: io.livekit.android.room.track.screencapture.ScreenCaptureService
+        exported: null
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: mediaProjection
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 6
+        location:
+          line: 148
+          column: 9
+          offset: 7334
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: androidx.camera.core.impl.MetadataHolderService
+        name: androidx.camera.core.impl.MetadataHolderService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 7
+        location:
+          line: 153
+          column: 9
+          offset: 7580
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[1]:
+          - name: androidx.camera.core.impl.MetadataHolderService.DEFAULT_CONFIG_PROVIDER
+            location:
+              line: 157
+              column: 13
+              offset: 7750
+      - kind: activity
+        declared_name: com.android.billingclient.api.ProxyBillingActivity
+        name: com.android.billingclient.api.ProxyBillingActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 8
+        location:
+          line: 167
+          column: 9
+          offset: 8218
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.android.billingclient.api.ProxyBillingActivityV2
+        name: com.android.billingclient.api.ProxyBillingActivityV2
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 9
+        location:
+          line: 172
+          column: 9
+          offset: 8521
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.google.firebase.components.ComponentDiscoveryService
+        name: com.google.firebase.components.ComponentDiscoveryService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 10
+        location:
+          line: 177
+          column: 9
+          offset: 8826
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[22]:
+          - name: "com.google.firebase.components:com.google.firebase.auth.ktx.FirebaseAuthLegacyRegistrar"
+            location:
+              line: 181
+              column: 13
+              offset: 9012
+          - name: "com.google.firebase.components:com.google.firebase.auth.FirebaseAuthRegistrar"
+            location:
+              line: 184
+              column: 13
+              offset: 9238
+          - name: "com.google.firebase.components:com.google.firebase.storage.ktx.FirebaseStorageLegacyRegistrar"
+            location:
+              line: 187
+              column: 13
+              offset: 9454
+          - name: "com.google.firebase.components:com.google.firebase.storage.FirebaseStorageKtxRegistrar"
+            location:
+              line: 190
+              column: 13
+              offset: 9686
+          - name: "com.google.firebase.components:com.google.firebase.storage.StorageRegistrar"
+            location:
+              line: 193
+              column: 13
+              offset: 9911
+          - name: "com.google.firebase.components:com.google.firebase.firestore.ktx.FirebaseFirestoreLegacyRegistrar"
+            location:
+              line: 196
+              column: 13
+              offset: 10125
+          - name: "com.google.firebase.components:com.google.firebase.firestore.FirebaseFirestoreKtxRegistrar"
+            location:
+              line: 199
+              column: 13
+              offset: 10361
+          - name: "com.google.firebase.components:com.google.firebase.firestore.FirestoreRegistrar"
+            location:
+              line: 202
+              column: 13
+              offset: 10590
+          - name: "com.google.firebase.components:com.google.firebase.messaging.ktx.FirebaseMessagingLegacyRegistrar"
+            location:
+              line: 205
+              column: 13
+              offset: 10808
+          - name: "com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingKtxRegistrar"
+            location:
+              line: 208
+              column: 13
+              offset: 11044
+          - name: "com.google.firebase.components:com.google.firebase.messaging.FirebaseMessagingRegistrar"
+            location:
+              line: 211
+              column: 13
+              offset: 11273
+          - name: "com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckKtxRegistrar"
+            location:
+              line: 214
+              column: 13
+              offset: 11499
+          - name: "com.google.firebase.components:com.google.firebase.appcheck.FirebaseAppCheckRegistrar"
+            location:
+              line: 217
+              column: 13
+              offset: 11726
+          - name: "com.google.firebase.components:com.google.firebase.remoteconfig.ktx.FirebaseConfigLegacyRegistrar"
+            location:
+              line: 220
+              column: 13
+              offset: 11950
+          - name: "com.google.firebase.components:com.google.firebase.remoteconfig.FirebaseRemoteConfigKtxRegistrar"
+            location:
+              line: 223
+              column: 13
+              offset: 12186
+          - name: "com.google.firebase.components:com.google.firebase.remoteconfig.RemoteConfigRegistrar"
+            location:
+              line: 226
+              column: 13
+              offset: 12421
+          - name: "com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsKtxRegistrar"
+            location:
+              line: 229
+              column: 13
+              offset: 12645
+          - name: "com.google.firebase.components:com.google.firebase.installations.FirebaseInstallationsRegistrar"
+            location:
+              line: 232
+              column: 13
+              offset: 12882
+          - name: "com.google.firebase.components:com.google.firebase.ktx.FirebaseCommonLegacyRegistrar"
+            location:
+              line: 235
+              column: 13
+              offset: 13116
+          - name: "com.google.firebase.components:com.google.firebase.FirebaseCommonKtxRegistrar"
+            location:
+              line: 238
+              column: 13
+              offset: 13339
+          - name: "com.google.firebase.components:com.google.firebase.abt.component.AbtRegistrar"
+            location:
+              line: 241
+              column: 13
+              offset: 13555
+          - name: "com.google.firebase.components:com.google.firebase.datatransport.TransportRegistrar"
+            location:
+              line: 244
+              column: 13
+              offset: 13771
+      - kind: activity
+        declared_name: com.google.firebase.auth.internal.GenericIdpActivity
+        name: com.google.firebase.auth.internal.GenericIdpActivity
+        exported: true
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: android.intent.action.VIEW
+        categories[2]: android.intent.category.DEFAULT,android.intent.category.BROWSABLE
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 11
+        location:
+          line: 248
+          column: 9
+          offset: 14008
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 254
+              column: 13
+              offset: 14309
+            priority: null
+            actions[1]: android.intent.action.VIEW
+            categories[2]: android.intent.category.DEFAULT,android.intent.category.BROWSABLE
+            data[1]:
+              - location:
+                  line: 258
+                  column: 17
+                  offset: 14561
+                scheme: genericidp
+                host: firebase.auth
+                port: null
+                path: /
+                path_prefix: null
+                path_pattern: null
+                path_advanced_pattern: null
+                path_suffix: null
+                mime_type: null
+            coverage: complete
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.firebase.auth.internal.RecaptchaActivity
+        name: com.google.firebase.auth.internal.RecaptchaActivity
+        exported: true
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: android.intent.action.VIEW
+        categories[2]: android.intent.category.DEFAULT,android.intent.category.BROWSABLE
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 12
+        location:
+          line: 264
+          column: 9
+          offset: 14760
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 270
+              column: 13
+              offset: 15060
+            priority: null
+            actions[1]: android.intent.action.VIEW
+            categories[2]: android.intent.category.DEFAULT,android.intent.category.BROWSABLE
+            data[1]:
+              - location:
+                  line: 274
+                  column: 17
+                  offset: 15312
+                scheme: recaptcha
+                host: firebase.auth
+                port: null
+                path: /
+                path_prefix: null
+                path_pattern: null
+                path_advanced_pattern: null
+                path_suffix: null
+                mime_type: null
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: androidx.credentials.playservices.CredentialProviderMetadataHolder
+        name: androidx.credentials.playservices.CredentialProviderMetadataHolder
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 13
+        location:
+          line: 280
+          column: 9
+          offset: 15510
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[1]:
+          - name: androidx.credentials.CREDENTIAL_PROVIDER_KEY
+            location:
+              line: 284
+              column: 13
+              offset: 15698
+      - kind: activity
+        declared_name: androidx.credentials.playservices.HiddenActivity
+        name: androidx.credentials.playservices.HiddenActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 14
+        location:
+          line: 288
+          column: 9
+          offset: 15915
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.gms.auth.api.signin.internal.SignInHubActivity
+        name: com.google.android.gms.auth.api.signin.internal.SignInHubActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 15
+        location:
+          line: 295
+          column: 9
+          offset: 16263
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.google.android.gms.auth.api.signin.RevocationBoundService
+        name: com.google.android.gms.auth.api.signin.RevocationBoundService
+        exported: true
+        exported_default: false
+        permission: com.google.android.gms.auth.api.signin.permission.REVOCATION_NOTIFICATION
+        permission_source: component
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 16
+        location:
+          line: 300
+          column: 9
+          offset: 16531
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.google.mlkit.common.internal.MlKitComponentDiscoveryService
+        name: com.google.mlkit.common.internal.MlKitComponentDiscoveryService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 17
+        location:
+          line: 305
+          column: 9
+          offset: 16830
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[3]:
+          - name: "com.google.firebase.components:com.google.mlkit.vision.segmentation.subject.internal.SubjectSegmentationRegistrar"
+            location:
+              line: 309
+              column: 13
+              offset: 17023
+          - name: "com.google.firebase.components:com.google.mlkit.vision.common.internal.VisionCommonRegistrar"
+            location:
+              line: 312
+              column: 13
+              offset: 17275
+          - name: "com.google.firebase.components:com.google.mlkit.common.internal.CommonComponentRegistrar"
+            location:
+              line: 315
+              column: 13
+              offset: 17506
+      - kind: provider
+        declared_name: com.google.mlkit.common.internal.MlKitInitProvider
+        name: com.google.mlkit.common.internal.MlKitInitProvider
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities[1]: com.touringgo.mlkitinitprovider
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 18
+        location:
+          line: 319
+          column: 9
+          offset: 17748
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: receiver
+        declared_name: com.google.firebase.iid.FirebaseInstanceIdReceiver
+        name: com.google.firebase.iid.FirebaseInstanceIdReceiver
+        exported: true
+        exported_default: true
+        permission: com.google.android.c2dm.permission.SEND
+        permission_source: component
+        intent_filter_count: 1
+        actions[1]: com.google.android.c2dm.intent.RECEIVE
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 19
+        location:
+          line: 324
+          column: 9
+          offset: 17984
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 328
+              column: 13
+              offset: 18194
+            priority: null
+            actions[1]: com.google.android.c2dm.intent.RECEIVE
+            categories: []
+            data: []
+            coverage: complete
+        meta_data[1]:
+          - name: com.google.android.gms.cloudmessaging.FINISHED_AFTER_HANDLED
+            location:
+              line: 331
+              column: 13
+              offset: 18331
+      - kind: service
+        declared_name: com.google.firebase.messaging.FirebaseMessagingService
+        name: com.google.firebase.messaging.FirebaseMessagingService
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: com.google.firebase.MESSAGING_EVENT
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 20
+        location:
+          line: 335
+          column: 9
+          offset: 18501
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 339
+              column: 13
+              offset: 18685
+            priority: "-500"
+            actions[1]: com.google.firebase.MESSAGING_EVENT
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.gms.common.api.GoogleApiActivity
+        name: com.google.android.gms.common.api.GoogleApiActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 21
+        location:
+          line: 343
+          column: 9
+          offset: 18858
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: provider
+        declared_name: com.google.firebase.provider.FirebaseInitProvider
+        name: com.google.firebase.provider.FirebaseInitProvider
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities[1]: com.touringgo.firebaseinitprovider
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 22
+        location:
+          line: 347
+          column: 9
+          offset: 19066
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.gms.ads.AdActivity
+        name: com.google.android.gms.ads.AdActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 23
+        location:
+          line: 353
+          column: 9
+          offset: 19348
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: provider
+        declared_name: com.google.android.gms.ads.MobileAdsInitProvider
+        name: com.google.android.gms.ads.MobileAdsInitProvider
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities[1]: com.touringgo.mobileadsinitprovider
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 24
+        location:
+          line: 358
+          column: 9
+          offset: 19653
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.google.android.gms.ads.AdService
+        name: com.google.android.gms.ads.AdService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 25
+        location:
+          line: 363
+          column: 9
+          offset: 19892
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.gms.ads.OutOfContextTestingActivity
+        name: com.google.android.gms.ads.OutOfContextTestingActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 26
+        location:
+          line: 367
+          column: 9
+          offset: 20047
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.gms.ads.NotificationHandlerActivity
+        name: com.google.android.gms.ads.NotificationHandlerActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 27
+        location:
+          line: 371
+          column: 9
+          offset: 20308
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: provider
+        declared_name: androidx.startup.InitializationProvider
+        name: androidx.startup.InitializationProvider
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities[1]: com.touringgo.androidx-startup
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 28
+        location:
+          line: 381
+          column: 9
+          offset: 20789
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[4]:
+          - name: androidx.work.WorkManagerInitializer
+            location:
+              line: 385
+              column: 13
+              offset: 20981
+          - name: androidx.emoji2.text.EmojiCompatInitializer
+            location:
+              line: 388
+              column: 13
+              offset: 21123
+          - name: androidx.lifecycle.ProcessLifecycleInitializer
+            location:
+              line: 391
+              column: 13
+              offset: 21272
+          - name: androidx.profileinstaller.ProfileInstallerInitializer
+            location:
+              line: 394
+              column: 13
+              offset: 21424
+      - kind: service
+        declared_name: androidx.work.impl.background.systemalarm.SystemAlarmService
+        name: androidx.work.impl.background.systemalarm.SystemAlarmService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 29
+        location:
+          line: 398
+          column: 9
+          offset: 21599
+        enabled: null
+        enabled_declaration: @bool/enable_system_alarm_service_default
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: androidx.work.impl.background.systemjob.SystemJobService
+        name: androidx.work.impl.background.systemjob.SystemJobService
+        exported: true
+        exported_default: false
+        permission: android.permission.BIND_JOB_SERVICE
+        permission_source: component
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 30
+        location:
+          line: 403
+          column: 9
+          offset: 21859
+        enabled: null
+        enabled_declaration: @bool/enable_system_job_service_default
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: androidx.work.impl.foreground.SystemForegroundService
+        name: androidx.work.impl.foreground.SystemForegroundService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 31
+        location:
+          line: 409
+          column: 9
+          offset: 22181
+        enabled: null
+        enabled_declaration: @bool/enable_system_foreground_service_default
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+        name: androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 32
+        location:
+          line: 414
+          column: 9
+          offset: 22439
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy
+        name: androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryChargingProxy
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[2]: android.intent.action.ACTION_POWER_CONNECTED,android.intent.action.ACTION_POWER_DISCONNECTED
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 33
+        location:
+          line: 419
+          column: 9
+          offset: 22663
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 424
+              column: 13
+              offset: 22909
+            priority: null
+            actions[2]: android.intent.action.ACTION_POWER_CONNECTED,android.intent.action.ACTION_POWER_DISCONNECTED
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy
+        name: androidx.work.impl.background.systemalarm.ConstraintProxy$BatteryNotLowProxy
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[2]: android.intent.action.BATTERY_OKAY,android.intent.action.BATTERY_LOW
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 34
+        location:
+          line: 429
+          column: 9
+          offset: 23157
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 434
+              column: 13
+              offset: 23401
+            priority: null
+            actions[2]: android.intent.action.BATTERY_OKAY,android.intent.action.BATTERY_LOW
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy
+        name: androidx.work.impl.background.systemalarm.ConstraintProxy$StorageNotLowProxy
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[2]: android.intent.action.DEVICE_STORAGE_LOW,android.intent.action.DEVICE_STORAGE_OK
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 35
+        location:
+          line: 439
+          column: 9
+          offset: 23625
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 444
+              column: 13
+              offset: 23869
+            priority: null
+            actions[2]: android.intent.action.DEVICE_STORAGE_LOW,android.intent.action.DEVICE_STORAGE_OK
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy
+        name: androidx.work.impl.background.systemalarm.ConstraintProxy$NetworkStateProxy
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: android.net.conn.CONNECTIVITY_CHANGE
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 36
+        location:
+          line: 449
+          column: 9
+          offset: 24105
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 454
+              column: 13
+              offset: 24348
+            priority: null
+            actions[1]: android.net.conn.CONNECTIVITY_CHANGE
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.RescheduleReceiver
+        name: androidx.work.impl.background.systemalarm.RescheduleReceiver
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[3]: android.intent.action.BOOT_COMPLETED,android.intent.action.TIME_SET,android.intent.action.TIMEZONE_CHANGED
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 37
+        location:
+          line: 458
+          column: 9
+          offset: 24499
+        enabled: false
+        enabled_declaration: "false"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 463
+              column: 13
+              offset: 24727
+            priority: null
+            actions[3]: android.intent.action.BOOT_COMPLETED,android.intent.action.TIME_SET,android.intent.action.TIMEZONE_CHANGED
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
+        name: androidx.work.impl.background.systemalarm.ConstraintProxyUpdateReceiver
+        exported: false
+        exported_default: true
+        permission: null
+        permission_source: none
+        intent_filter_count: 1
+        actions[1]: androidx.work.impl.background.systemalarm.UpdateProxies
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 38
+        location:
+          line: 469
+          column: 9
+          offset: 25030
+        enabled: null
+        enabled_declaration: @bool/enable_system_alarm_service_default
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 474
+              column: 13
+              offset: 25305
+            priority: null
+            actions[1]: androidx.work.impl.background.systemalarm.UpdateProxies
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: receiver
+        declared_name: androidx.work.impl.diagnostics.DiagnosticsReceiver
+        name: androidx.work.impl.diagnostics.DiagnosticsReceiver
+        exported: true
+        exported_default: true
+        permission: android.permission.DUMP
+        permission_source: component
+        intent_filter_count: 1
+        actions[1]: androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 39
+        location:
+          line: 478
+          column: 9
+          offset: 25475
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[1]:
+          - source_index: 0
+            location:
+              line: 484
+              column: 13
+              offset: 25748
+            priority: null
+            actions[1]: androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: androidx.room.MultiInstanceInvalidationService
+        name: androidx.room.MultiInstanceInvalidationService
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 40
+        location:
+          line: 488
+          column: 9
+          offset: 25908
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: service
+        declared_name: com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
+        name: com.google.android.datatransport.runtime.backends.TransportBackendDiscovery
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 41
+        location:
+          line: 498
+          column: 9
+          offset: 26337
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data[1]:
+          - name: "backend:com.google.android.datatransport.cct.CctBackendFactory"
+            location:
+              line: 501
+              column: 13
+              offset: 26499
+      - kind: receiver
+        declared_name: androidx.profileinstaller.ProfileInstallReceiver
+        name: androidx.profileinstaller.ProfileInstallReceiver
+        exported: true
+        exported_default: true
+        permission: android.permission.DUMP
+        permission_source: component
+        intent_filter_count: 4
+        actions[4]: androidx.profileinstaller.action.INSTALL_PROFILE,androidx.profileinstaller.action.SKIP_FILE,androidx.profileinstaller.action.SAVE_PROFILE,androidx.profileinstaller.action.BENCHMARK_OPERATION
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 42
+        location:
+          line: 505
+          column: 9
+          offset: 26669
+        enabled: true
+        enabled_declaration: "true"
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters[4]:
+          - source_index: 0
+            location:
+              line: 511
+              column: 13
+              offset: 26940
+            priority: null
+            actions[1]: androidx.profileinstaller.action.INSTALL_PROFILE
+            categories: []
+            data: []
+            coverage: complete
+          - source_index: 1
+            location:
+              line: 514
+              column: 13
+              offset: 27087
+            priority: null
+            actions[1]: androidx.profileinstaller.action.SKIP_FILE
+            categories: []
+            data: []
+            coverage: complete
+          - source_index: 2
+            location:
+              line: 517
+              column: 13
+              offset: 27228
+            priority: null
+            actions[1]: androidx.profileinstaller.action.SAVE_PROFILE
+            categories: []
+            data: []
+            coverage: complete
+          - source_index: 3
+            location:
+              line: 520
+              column: 13
+              offset: 27372
+            priority: null
+            actions[1]: androidx.profileinstaller.action.BENCHMARK_OPERATION
+            categories: []
+            data: []
+            coverage: complete
+        meta_data: []
+      - kind: service
+        declared_name: com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService
+        name: com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService
+        exported: false
+        exported_default: false
+        permission: android.permission.BIND_JOB_SERVICE
+        permission_source: component
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 43
+        location:
+          line: 524
+          column: 9
+          offset: 27539
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: receiver
+        declared_name: com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver
+        name: com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 44
+        location:
+          line: 528
+          column: 9
+          offset: 27781
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.google.android.play.core.common.PlayCoreDialogWrapperActivity
+        name: com.google.android.play.core.common.PlayCoreDialogWrapperActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 45
+        location:
+          line: 531
+          column: 9
+          offset: 27970
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+      - kind: activity
+        declared_name: com.pairip.licensecheck.LicenseActivity
+        name: com.pairip.licensecheck.LicenseActivity
+        exported: false
+        exported_default: false
+        permission: null
+        permission_source: none
+        intent_filter_count: 0
+        actions: []
+        categories: []
+        foreground_service_type: null
+        authorities: null
+        target_activity: null
+        declaration_coverage: complete
+        declaration_index: 46
+        location:
+          line: 536
+          column: 9
+          offset: 28224
+        enabled: null
+        enabled_declaration: null
+        process: null
+        grant_uri_permissions: null
+        grant_uri_permissions_declaration: null
+        intent_filters: []
+        meta_data: []
+    limitations[1]: "4 component declaration(s) set android:enabled to a nonliteral boolean; the declared enabled state is unknown."
+  class_count: 23653
+  resource_count: 695
+  signature_verification: not_performed
+confidence: observed
+authority: shipped-artifact
+environment: null
+limitations[5]: Static decompiler observations do not establish runtime behavior; the APK is never executed.,"Method signatures use provider display types; DEX prototypes come from frozen JADX metadata. Display names may be aliases, and overload indices are local to this engine and artifact.","Class inventories use parsed metadata before code generation, including synthetic members that may be omitted from decompiled source. Source positions remain unknown.","Incoming reference totals count JADX using nodes. Direct invoke entries within a using method report raw DEX code-unit offsets and method indexes, but coverage is limited to those nodes and directly matched invokes; it does not establish every possible dynamic or reflective call site.","Manifest summaries are parsed once by REA's bridge from the exact root AndroidManifest.xml resource, using namespace-aware XML attributes; decoded XML is retained. These summaries do not verify APK signatures, split APKs or Android runtime capture."
+relationship_coverage: null
+locations[1]{kind,path}:
+  artifact-path,AndroidManifest.xml
+evidence_links: []
+caller_input_path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk

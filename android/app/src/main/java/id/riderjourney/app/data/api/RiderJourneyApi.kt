@@ -9,7 +9,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-interface RiderJourneyApi {
+interface RiderJourneyApi : VoiceApi {
     @POST("v1/auth/register")
     suspend fun register(@Body request: RegisterRequest): AuthResponse
 
