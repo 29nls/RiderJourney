@@ -1,0 +1,113 @@
+evidence_id: ev_1ff089eca6ede2802fa6f1f7861d2267bf9a5d4dd0ba15761054c5a4caa99249
+evidence_format: 2
+subject:
+  identity:
+    kind: file
+    sha256: 96cc782278b865a750ef7ba8062ca760d6ef11aaa7166296557d55b5b7105461
+    selection: null
+    format: apk
+    architecture: null
+  name: com.touringgo.apk
+  local_path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+provider:
+  id: apk-signature
+  name: REA APK signature reader
+  version: null
+analysis_profile: null
+predicate_type: rea.analysis
+operation: inspect_apk_signature
+parameters:
+  path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+raw_result: null
+normalized_result:
+  artifact:
+    path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+    sha256: 96cc782278b865a750ef7ba8062ca760d6ef11aaa7166296557d55b5b7105461
+    bytes: 54946946
+  schemes:
+    v1:
+      present: false
+      has_manifest: false
+      signature_files: []
+      block_files: []
+      signers: []
+    v2:
+      present: true
+      signers[1]:
+        - uninterpreted_signed_data_bytes: 4
+          uninterpreted_signer_bytes: 0
+          certificate:
+            sha256_fingerprint: 0f0fd0ab433801029a0671e13ef9a09ef762adf5add85b1484f70d9338bb7fec
+            subject: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+            issuer: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+            serial_number: 8664FF2002B8A26020B2BABFB3756F0B3FDA79AE
+            not_before: "2026-07-18T15:35:31.000Z"
+            not_after: "2056-07-18T15:35:31.000Z"
+            public_key_algorithm: rsa
+          digests[1]{uninterpreted_bytes,signature_algorithm_id,algorithm,declared_digest_hex,matches_apk}:
+            0,260,sha512,1a90b29ef523c38df411d2e7d31f03f24f138e40b972e69289a6ae028c96bc40e83b71f2cd473f993589f52c1726132b27ed95c0fc979813938cc07c85478bbd,true
+          signatures[1]{signature_algorithm_id,algorithm,signature_bytes,uninterpreted_bytes}:
+            260,sha512,512,0
+          public_key_bytes: 550
+          min_sdk: null
+          max_sdk: null
+      uninterpreted_bytes: 0
+    v3:
+      present: true
+      signers[1]:
+        - uninterpreted_signed_data_bytes: 0
+          uninterpreted_signer_bytes: 0
+          certificate:
+            sha256_fingerprint: 0f0fd0ab433801029a0671e13ef9a09ef762adf5add85b1484f70d9338bb7fec
+            subject: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+            issuer: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+            serial_number: 8664FF2002B8A26020B2BABFB3756F0B3FDA79AE
+            not_before: "2026-07-18T15:35:31.000Z"
+            not_after: "2056-07-18T15:35:31.000Z"
+            public_key_algorithm: rsa
+          digests[1]{uninterpreted_bytes,signature_algorithm_id,algorithm,declared_digest_hex,matches_apk}:
+            0,260,sha512,1a90b29ef523c38df411d2e7d31f03f24f138e40b972e69289a6ae028c96bc40e83b71f2cd473f993589f52c1726132b27ed95c0fc979813938cc07c85478bbd,true
+          signatures[1]{signature_algorithm_id,algorithm,signature_bytes,uninterpreted_bytes}:
+            260,sha512,512,0
+          public_key_bytes: 550
+          min_sdk: 24
+          max_sdk: 2147483647
+          rotation:
+            present: false
+            lineage: []
+            decode_error: null
+      uninterpreted_bytes: 0
+    v3.1:
+      present: false
+      signers: []
+      uninterpreted_bytes: 0
+  source_stamp:
+    present: true
+    certificate:
+      sha256_fingerprint: 3257d599a49d2c961a471ca9843f59d341a405884583fc087df4237b733bbd6d
+      subject: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+      issuer: "C=US\nST=California\nL=Mountain View\nO=Google Inc.\nOU=Android\nCN=Android"
+      serial_number: BF53FABB0B4E907F8F2A22A1B0E0D77F6DEF1060
+      not_before: "2020-05-19T10:35:21.000Z"
+      not_after: "2050-05-19T10:35:21.000Z"
+      public_key_algorithm: rsa
+    decode_error: null
+  posture:
+    v1_only: false
+    schemes_agree_on_signer: true
+    signer_change_declared_by_rotation: false
+    v1_signers_match_block_signers: null
+    rotation_present: false
+    source_stamp_present: true
+    strongest_scheme: v3
+    self_consistent: true
+  runtime_execution: not-performed
+confidence: observed
+authority: shipped-artifact
+environment: null
+limitations[6]: 4 bytes outside known signing fields were not interpreted; suffixes do not by themselves establish malformed signing.,"Static structural inspection only. No Android code executes, no device or adb is involved, and odex/vdex/oat/cdex are not read.","No signature is verified: signer, rotation-lineage and source-stamp signatures are NOT cryptographically checked, and certificate chains, revocation and authenticity are NOT evaluated. Certificates and lineages are what the APK declares.","matches_apk and self_consistent only show that the declared content digest equals the digest of the current bytes. This is not a signature verification: anyone who changes the bytes can recompute the digest and write it into the signed data. SHA-256 identifies the exact bytes, not the producer.","v1 signers are what each signature block's outer PKCS#7 SignedData declares. Signer unsigned attributes, including nested signatures and timestamps, are not decoded; signatures, the .SF and MANIFEST.MF digests and entry coverage are NOT verified.","Not read: v4 .apk.idsig, verity digests (matches_apk null), and the v1 X-Android-APK-Signed marker, so v1_only cannot distinguish a v1-only APK from one whose v2/v3 block was removed."
+relationship_coverage: null
+locations[1]{kind,path}:
+  artifact-path,/home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk
+evidence_links: []
+caller_input_path: /home/flowpa/.hermes/cache/scratch/tg202/com.touringgo.apk

@@ -1,0 +1,14 @@
+2.0.2 unique /api strings: 250
+2.1.1 unique /api strings: 255
+shared: 249
+
+Only in 2.1.1:
+/api/C
+/api/billing/my-subscriptions
+/api/install-source
+/api/install-source/status
+/api/users/block
+/api/users/unblock
+
+Only in 2.0.2:
+/api/identity/v

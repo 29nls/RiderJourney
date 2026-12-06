@@ -299,6 +299,13 @@ fun ConvoyScreen(viewModel: ConvoyViewModel = hiltViewModel()) {
                 }
             }
 
+            if (convoy.membershipStatus == "active") {
+                VoiceSection(
+                    convoyId = convoy.id,
+                    enabled = convoy.status in setOf("lobby", "active", "paused"),
+                )
+            }
+
             if (convoy.status in setOf("lobby", "active", "paused")) {
                 ConvoyMembers(state.members, convoy, state.busy, viewModel)
             }

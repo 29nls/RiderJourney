@@ -1,0 +1,151 @@
+=== AAPT strings ===
+113: String #111: res/drawable/badge_10_km.webp
+125: String #123: res/drawable/badge_pertemanan_1000_orang.webp
+126: String #124: res/drawable/badge_pertemanan_100_orang.webp
+127: String #125: res/drawable/badge_pertemanan_10_orang.webp
+128: String #126: res/drawable/badge_pertemanan_20_orang.webp
+129: String #127: res/drawable/badge_pertemanan_500_orang.webp
+130: String #128: res/drawable/badge_pertemanan_50_orang.webp
+131: String #129: res/drawable/badge_pertemanan_5_orang.webp
+141: String #139: res/drawable/bg_feed_ad_card.xml
+1154: String #1149: Download posters & videos (with ads)
+2922: String #2902: ✅ Download posters & videos — ad-free
+17649: String #17524: Belum ada data klub motor terdaftar.
+17720: String #17595: Buat & gabung touring tanpa iklan dan tanpa koin
+18533: String #18407: Masukkan kode invite 6 digit dari leader touring
+18806: String #18680: Peringatan Bahaya & Pitstop Terdekat
+19469: String #19339: Voice terputus, menyambung ulang...
+24154: String #23993: Cipta & sertai touring tanpa iklan dan syiling
+25607: String #25439: Voice terputus, menyambung semula...
+
+=== DEX strings ===
+5424: ! [AndroidXMedia3/1.4.0-alpha02] [
+45899: 103.103.22.93
+48184: (Failed to update MapLibre route layers:
+51471: 2Lcom/google/android/filament/gltfio/FilamentAsset;
+55492: Lio/livekit/android/LiveKit;
+55493: %Lio/livekit/android/LiveKitOverrides;
+55550: 4Lio/livekit/android/dagger/DaggerLiveKitComponent$1;
+55551: :Lio/livekit/android/dagger/DaggerLiveKitComponent$Factory;
+55552: GLio/livekit/android/dagger/DaggerLiveKitComponent$LiveKitComponentImpl;
+55553: 2Lio/livekit/android/dagger/DaggerLiveKitComponent;
+55560: 4Lio/livekit/android/dagger/LiveKitComponent$Factory;
+55561: ,Lio/livekit/android/dagger/LiveKitComponent;
+55562: .Lio/livekit/android/dagger/LiveKitComponentKt;
+56316: LiveKit terputus:
+56317: LiveKitComponentImpl
+56318: LiveKitOverrides(okHttpClient=
+59777: Lorg/maplibre/android/MapLibre;
+59790: <Lorg/maplibre/android/maps/MapLibreMap$OnCameraIdleListener;
+59791: <Lorg/maplibre/android/maps/MapLibreMap$OnCameraMoveListener;
+59792: CLorg/maplibre/android/maps/MapLibreMap$OnCameraMoveStartedListener;
+59793: :Lorg/maplibre/android/maps/MapLibreMap$OnMapClickListener;
+59794: =Lorg/maplibre/android/maps/MapLibreMap$SnapshotReadyCallback;
+59795: 'Lorg/maplibre/android/maps/MapLibreMap;
+59796: .Lorg/maplibre/android/maps/MapLibreMapOptions;
+60258: MapLibre init error:
+61464: ?Region availability is only supported for LiveKit Cloud domains
+64375: -WebRTCManager (LiveKit) initialized for uid:
+66901: asset://google_style.json
+66902: asset://google_style_hd.json
+75004: http://103.103.22.93:2322
+75005: http://103.103.22.93:8002/route
+75006: *http://103.103.22.93:8002/trace_attributes
+75007: http://103.103.22.93:8010
+75008: http://103.103.23.208
+75009: http://103.103.23.208:3001
+75022: 0https://api.open-meteo.com/v1/forecast?latitude=
+75033: 0https://api.touringgoapp.com/livekit-token?room=
+75044: 4https://geocoding-api.open-meteo.com/v1/search?name=
+79166: parseGeoJsonToMapLibre error:
+86662: Using MapView requires calling MapLibre.getInstance(Context context, String apiKey, WellKnownTileServer wellKnownTileServer) before inflating or creating the view.
+86684: - MapLibre Native/11.8.0 (57f42d9230) Android/
+90508: Lorg/maplibre/android/MapLibre;
+90577: 2Lorg/maplibre/android/constants/MapLibreConstants;
+90583: @Lorg/maplibre/android/exceptions/MapLibreConfigurationException;
+90702: NLorg/maplibre/android/location/MapLibreAnimator$AnimationsValueChangeListener;
+90703: NLorg/maplibre/android/location/MapLibreAnimator$AnimationsValueChangeListener<
+90704: ALorg/maplibre/android/location/MapLibreAnimator$AnimatorListener;
+90705: 0Lorg/maplibre/android/location/MapLibreAnimator;
+90706: 0Lorg/maplibre/android/location/MapLibreAnimator<
+90707: 8Lorg/maplibre/android/location/MapLibreAnimatorListener;
+90708: 8Lorg/maplibre/android/location/MapLibreAnimatorProvider;
+90709: ;Lorg/maplibre/android/location/MapLibreAnimatorSetProvider;
+90710: =Lorg/maplibre/android/location/MapLibreCameraAnimatorAdapter;
+90711: 5Lorg/maplibre/android/location/MapLibreFloatAnimator;
+90712: 6Lorg/maplibre/android/location/MapLibreLatLngAnimator;
+90713: 7Lorg/maplibre/android/location/MapLibrePaddingAnimator;
+90740: nLorg/maplibre/android/location/engine/MapLibreFusedLocationEngineImpl$MapLibreLocationEngineCallbackTransport;
+90741: FLorg/maplibre/android/location/engine/MapLibreFusedLocationEngineImpl;
+90787: :Lorg/maplibre/android/maps/MapLibreMap$CancelableCallback;
+90788: 9Lorg/maplibre/android/maps/MapLibreMap$InfoWindowAdapter;
+90789: <Lorg/maplibre/android/maps/MapLibreMap$OnCameraIdleListener;
+90790: DLorg/maplibre/android/maps/MapLibreMap$OnCameraMoveCanceledListener;
+90791: <Lorg/maplibre/android/maps/MapLibreMap$OnCameraMoveListener;
+90792: CLorg/maplibre/android/maps/MapLibreMap$OnCameraMoveStartedListener;
+90793: BLorg/maplibre/android/maps/MapLibreMap$OnCompassAnimationListener;
+90794: DLorg/maplibre/android/maps/MapLibreMap$OnDeveloperAnimationListener;
+90795: 7Lorg/maplibre/android/maps/MapLibreMap$OnFlingListener;
+90796: <Lorg/maplibre/android/maps/MapLibreMap$OnFpsChangedListener;
+90797: LLorg/maplibre/android/maps/MapLibreMap$OnGesturesManagerInteractionListener;
+90798: ALorg/maplibre/android/maps/MapLibreMap$OnInfoWindowClickListener;
+90799: ALorg/maplibre/android/maps/MapLibreMap$OnInfoWindowCloseListener;
+90800: ELorg/maplibre/android/maps/MapLibreMap$OnInfoWindowLongClickListener;
+90801: :Lorg/maplibre/android/maps/MapLibreMap$OnMapClickListener;
+90802: >Lorg/maplibre/android/maps/MapLibreMap$OnMapLongClickListener;
+90803: =Lorg/maplibre/android/maps/MapLibreMap$OnMarkerClickListener;
+90804: 6Lorg/maplibre/android/maps/MapLibreMap$OnMoveListener;
+90805: >Lorg/maplibre/android/maps/MapLibreMap$OnPolygonClickListener;
+90806: ?Lorg/maplibre/android/maps/MapLibreMap$OnPolylineClickListener;
+90807: 8Lorg/maplibre/android/maps/MapLibreMap$OnRotateListener;
+90808: 7Lorg/maplibre/android/maps/MapLibreMap$OnScaleListener;
+90809: 7Lorg/maplibre/android/maps/MapLibreMap$OnShoveListener;
+90810: =Lorg/maplibre/android/maps/MapLibreMap$SnapshotReadyCallback;
+90811: 'Lorg/maplibre/android/maps/MapLibreMap;
+90812: 0Lorg/maplibre/android/maps/MapLibreMapOptions$1;
+90813: .Lorg/maplibre/android/maps/MapLibreMapOptions;
+90898: PLorg/maplibre/android/maps/renderer/surfaceview/MapLibreGLSurfaceView$EglHelper;
+90899: OLorg/maplibre/android/maps/renderer/surfaceview/MapLibreGLSurfaceView$GLThread;
+90900: FLorg/maplibre/android/maps/renderer/surfaceview/MapLibreGLSurfaceView;
+90901: bLorg/maplibre/android/maps/renderer/surfaceview/MapLibreSurfaceView$OnSurfaceViewDetachedListener;
+90902: QLorg/maplibre/android/maps/renderer/surfaceview/MapLibreSurfaceView$RenderThread;
+90903: XLorg/maplibre/android/maps/renderer/surfaceview/MapLibreSurfaceView$RenderThreadManager;
+90904: DLorg/maplibre/android/maps/renderer/surfaceview/MapLibreSurfaceView;
+91376: MapLibre
+91377: MapLibre Native/11.8.0
+91378: MapLibreLocationEngine
+91379: 'MapLibreLocationEngineCallbackTransport
+91380: MapLibreMapOptions
+91381: MapLibreSurfaceView
+91384: 7MapView constructed with context and MapLibreMapOptions
+91410: Mbgl-MapLibre
+91411: Mbgl-MapLibreMap
+93309: /[Lorg/maplibre/android/maps/MapLibreMapOptions;
+97495: getMapLibreMap
+102777: setMapLibreMap
+104137: validateMapLibre
+113645:  [AndroidXMedia3/1.4.1] [
+114668: ) AndroidXMedia3/1.4.1
+116445: AndroidXMedia3
+116446: AndroidXMedia3/1.4.1
+117710: CameraX
+117711: CameraX initInternal
+117712: CameraX is not configured properly. The most likely cause is you did not include a default implementation in your build such as 'camera-camera2'.
+117713: CameraX not initialized yet.
+117714: CameraX-camerax_io_
+117715: CameraX-core_camera_
+117716: CameraX-scheduler
+117717: >CameraX.initInternal() should only be called once per instance
+120921: @Failed to retrieve default CameraXConfig.Provider from meta-data
+120968: Filament
+129929: &Lcom/google/android/filament/Filament;
+130078: 4Lcom/google/android/filament/android/FilamentHelper;
+130091: 2Lcom/google/android/filament/gltfio/FilamentAsset;
+130092: 5Lcom/google/android/filament/gltfio/FilamentInstance;
+132927: =Lorg/maplibre/android/maps/MapLibreMap$SnapshotReadyCallback;
+132928: 'Lorg/maplibre/android/maps/MapLibreMap;
+134954: No default CameraXConfig.Provider specified in meta-data. The most likely cause is you did not include a default implementation in your build such as 'camera-camera2'.
+136135: 'ProcessCameraProvider-initializeCameraX
+136242: "QuirkSettings from CameraXConfig:
+141881: 6[Lcom/google/android/filament/gltfio/FilamentInstance;
+148891: getCameraXConfig
