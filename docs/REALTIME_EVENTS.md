@@ -58,6 +58,14 @@ Saat konvoi berakhir, anggota keluar, atau dikeluarkan: server mengirim `convoy.
 | `convoy.location.updated` | C → S → room | `convoyId, userId, lat, lng, accuracyM, headingDeg, speedMps, recordedAt, stale` | Redis saja |
 | `convoy.location.stale` | S → room | `convoyId, userId, lastSeenAt` | Tidak |
 | `convoy.route.updated` | S → room | `convoyId, routeId, routeVersion, changedBy` | PostgreSQL |
+| `convoy.member.behind` | S → room | `convoyId, userId, leaderId, distanceM, behind` | Tidak (dihitung berkala) |
+
+## 5. Peran, breadcrumb, dan fan-out (D-050)
+
+- **Peran anggota**: `leader`, `co_leader`, `road_captain`, `sweeper`, `member`. Hanya leader/co-leader yang mengelola anggota; `road_captain`/`sweeper` adalah anggota dengan penanda peran. Diatur lewat `PATCH /v1/convoys/:id/members/:userId`.
+- **Left-behind**: server menghitung jarak anggota yang berbagi terhadap leader; bila melebihi `CONVOY_BEHIND_DISTANCE_M` selama minimal `CONVOY_BEHIND_SECONDS`, satu event `convoy.member.behind` (`behind: true`) dipancarkan; `behind: false` saat jarak mengecil.
+- **Breadcrumb**: setiap posisi yang diterima disampel ke `convoy_positions` (PostGIS) tiap `CONVOY_BREADCRUMB_INTERVAL_SECONDS`, disimpan `CONVOY_BREADCRUMB_RETENTION_DAYS`, lalu dibersihkan job retensi. Posisi live tetap di Redis (TTL).
+- **Fan-out antar-instance**: event yang sudah tersimpan disiarkan lewat Redis pub/sub (`rj:convoy:bus`) sehingga socket di instance mana pun menerima satu kali; instance asal tidak mengirim ulang ke kliennya sendiri.
 | `convoy.status.changed` | S → room | `convoyId, status, actorId, version` | PostgreSQL |
 | `convoy.message.created` | S → room | `messageId, clientMessageId, senderId, type, body?, createdAt, seq` | PostgreSQL |
 | `convoy.message.send` | C → S | `clientMessageId, type, body?, attachmentMediaId?` | PostgreSQL setelah validasi |

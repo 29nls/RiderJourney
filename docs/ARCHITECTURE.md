@@ -141,6 +141,8 @@ Kunci posisi dihapus saat anggota keluar, dikeluarkan, atau konvoi berakhir (PRD
 
 ### 7.1 Modul
 
+**Status saat ini: satu modul.** Implementasi ada di `android/app/` sebagai satu modul Gradle. Struktur `:core:*`/`:feature:*` di bawah ini adalah **target state**, bukan rencana aktif (D-043).
+
 ```text
 :app                        # navigasi, DI graph, Application
 :core:common                # Result, error model, dispatcher, formatter
@@ -161,7 +163,15 @@ Kunci posisi dihapus saat anggota keluar, dikeluarkan, atau konvoi berakhir (PRD
 :feature:settings
 ```
 
-Aturan: `feature` tidak bergantung pada `feature` lain; `feature` bergantung pada `domain` miliknya dan `core`. Implementasi `data` berada di dalam modul fitur atau modul data terpisah saat dibutuhkan, dan mengimplementasikan antarmuka repositori domain.
+**Pemicu pemecahan.** Pecah ke struktur di atas hanya saat salah satu terjadi — bukan sebelumnya:
+
+- build mulai lambat sampai mengganggu loop harian;
+- developer saling menabrak berkas yang sama;
+- ada kebutuhan reuse nyata antar fitur (mis. `core:maps` dipakai dua fitur).
+
+Sebelum pemicu terpenuhi, pertahankan satu modul.
+
+Aturan (berlaku setelah pemecahan): `feature` tidak bergantung pada `feature` lain; `feature` bergantung pada `domain` miliknya dan `core`. Implementasi `data` berada di dalam modul fitur atau modul data terpisah saat dibutuhkan, dan mengimplementasikan antarmuka repositori domain.
 
 ### 7.2 Lapisan per fitur
 

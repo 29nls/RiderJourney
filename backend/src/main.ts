@@ -11,7 +11,7 @@ import { UploadCleanupService } from './media/upload-cleanup.js';
 import { AlertService } from './media/alerting.js';
 
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, { logger: ['error', 'warn', 'log'] });
+  const app = await NestFactory.create(AppModule.register(), { logger: ['error', 'warn', 'log'] });
   const config = app.get<AppConfig>(APP_CONFIG);
   configureApp(app, config);
 

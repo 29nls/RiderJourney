@@ -26,6 +26,9 @@ test('migrations create schema_migrations and all 13 migration files are recorde
   const names = rows.map((r) => r.name);
   assert.ok(names.length >= 13, `expected at least 13 migrations, got ${names.length}`);
   assert.ok(names.includes('0013_phase6_4.sql'), 'phase 6.4 migration must be applied');
+  assert.ok(names.includes('0014_oidc.sql'), 'OIDC auth_uid migration must be applied');
+  assert.ok(names.includes('0015_convoy_realtime.sql'), 'convoy realtime migration must be applied');
+  assert.ok(names.includes('0016_trips_push.sql'), 'trips/push migration must be applied');
 });
 
 test('PostGIS extension is installed and spatial types are available', { skip }, async () => {

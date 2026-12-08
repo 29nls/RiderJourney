@@ -45,6 +45,12 @@ export class RetentionService {
       const grants = await this.db.query(
         `DELETE FROM user_grants WHERE expires_at IS NOT NULL AND expires_at < now() - interval '30 days' RETURNING id`,
       );
+      // Live convoy positions are Redis-only; convoy_positions holds durable
+      // breadcrumbs and is swept by age (D-050).
+      const breadcrumbs = await this.db.query(
+        `DELETE FROM convoy_positions WHERE created_at < now() - ($1 || ' days')::interval RETURNING id`,
+        [this.config.convoyBreadcrumbRetentionDays],
+      );
       const detail = {
         exports,
         deletions,
@@ -52,6 +58,7 @@ export class RetentionService {
         notificationsDeleted: notifications.length,
         billingEventsDeleted: events.length,
         expiredGrantsDeleted: grants.length,
+        convoyBreadcrumbsDeleted: breadcrumbs.length,
       };
       await this.db.query(`UPDATE job_runs SET status = 'succeeded', detail = $2::jsonb, finished_at = now() WHERE id = $1`, [id, JSON.stringify(detail)]);
       return { jobRunId: id, ...detail };

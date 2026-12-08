@@ -16,6 +16,8 @@ import type {
   UpdateConvoyRouteDto,
 } from './convoys.dto.js';
 import { EntitlementService } from './entitlement.service.js';
+import { VoiceService } from '../voice/voice.service.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 
 type Queryable = Pick<Database, 'query'>;
 
@@ -40,7 +42,7 @@ type ConvoyRow = {
   cancelled_at: Date | null;
   created_at: Date;
   updated_at: Date;
-  my_role?: 'leader' | 'co_leader' | 'member';
+  my_role?: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   my_status?: 'active' | 'requested' | 'left' | 'removed';
   my_sharing?: boolean;
   active_count?: number;
@@ -49,7 +51,7 @@ type ConvoyRow = {
 type MemberRow = {
   convoy_id: string;
   user_id: string;
-  role: 'leader' | 'co_leader' | 'member';
+  role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   status: 'active' | 'requested' | 'left' | 'removed';
   sharing_consent: boolean;
   joined_at: Date | null;
@@ -134,6 +136,8 @@ export class ConvoysService {
     @Inject(REALTIME_STORE) private readonly store: RealtimeStore,
     private readonly hub: RealtimeHub,
     private readonly entitlements: EntitlementService,
+    private readonly voice: VoiceService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   private async convoyForUser(convoyId: string, userId: string, q: Queryable = this.db): Promise<ConvoyRow> {
@@ -338,7 +342,7 @@ export class ConvoysService {
        FROM convoy_members m JOIN users u ON u.id = m.user_id
        WHERE m.convoy_id = $1
          AND (m.status = 'active' OR ($2::boolean AND m.status = 'requested') OR ($3::boolean AND m.status IN ('left', 'removed')))
-       ORDER BY CASE m.role WHEN 'leader' THEN 0 WHEN 'co_leader' THEN 1 ELSE 2 END, m.joined_at NULLS LAST`,
+       ORDER BY CASE m.role WHEN 'leader' THEN 0 WHEN 'co_leader' THEN 1 WHEN 'road_captain' THEN 2 WHEN 'sweeper' THEN 3 ELSE 4 END, m.joined_at NULLS LAST`,
       [convoyId, includeRequested, convoy.status === 'completed' || convoy.status === 'cancelled'],
     );
     return { items: rows.map(serializeMember) };
@@ -423,6 +427,14 @@ export class ConvoysService {
       status: 'requested',
       version: joined.version,
     });
+    // Push to the leader; payload carries ids only, never a location.
+    await this.notifications.create({
+      userId: joined.leader_id,
+      kind: 'convoy_invite',
+      threadKey: `convoy:${joined.id}:join:${userId}`,
+      sourceUserId: userId,
+      payload: { convoyId: joined.id },
+    }).catch(() => null);
     return serializeConvoy(joined);
   }
 
@@ -598,6 +610,7 @@ export class ConvoysService {
     await this.store.deletePosition(convoyId, targetUserId);
     await this.hub.publish(convoyId, 'convoy.member.left', { convoyId, userId: targetUserId, reason: 'removed', version });
     this.hub.disconnectUser(convoyId, targetUserId);
+    await this.voice.removeParticipant(convoyId, targetUserId);
     return { convoyId, userId: targetUserId, status: 'removed', version };
   }
 
@@ -624,7 +637,7 @@ export class ConvoysService {
         `SELECT m.*, u.display_name, u.username, u.avatar_url
          FROM convoy_members m JOIN users u ON u.id = m.user_id
          WHERE m.convoy_id = $1 AND m.status = 'active' AND m.user_id <> $2
-         ORDER BY CASE m.role WHEN 'co_leader' THEN 0 ELSE 1 END, m.joined_at ASC
+         ORDER BY CASE m.role WHEN 'co_leader' THEN 0 WHEN 'road_captain' THEN 1 WHEN 'sweeper' THEN 2 ELSE 3 END, m.joined_at ASC
          LIMIT 1 FOR UPDATE`,
         [convoyId, userId],
       );
@@ -686,7 +699,11 @@ export class ConvoysService {
       await this.hub.publish(convoyId, 'convoy.member.left', { convoyId, userId, reason: 'left', version: result.version });
     }
     this.hub.disconnectUser(convoyId, userId);
-    if (result.terminal) this.hub.closeConvoy(convoyId);
+    await this.voice.removeParticipant(convoyId, userId);
+    if (result.terminal) {
+      this.hub.closeConvoy(convoyId);
+      await this.voice.closeRoom(convoyId);
+    }
     return { convoyId, userId, status: 'left', promotedUserId: result.promoted, convoyStatus: result.terminal ? 'cancelled' : convoy.status, version: result.version };
   }
 
@@ -846,6 +863,13 @@ export class ConvoysService {
       throw new BadRequestException({ code: 'CONVOY_OVER_CAPACITY', title: 'Kapasitas terlampaui', detail: 'Jumlah anggota aktif melebihi kapasitas konvoi.' });
     }
     const terminal = target === 'completed' || target === 'cancelled';
+    // Capture recipients before a terminal transition marks members left.
+    const notifyMembers = ['active', 'completed', 'cancelled'].includes(target)
+      ? await this.db.query<{ user_id: string }>(
+          `SELECT user_id FROM convoy_members WHERE convoy_id = $1 AND status = 'active' AND user_id <> $2`,
+          [convoyId, userId],
+        )
+      : [];
     const result = await this.db.transaction(async (tx) => {
       const timestampColumn = target === 'completed' ? 'completed_at' : target === 'cancelled' ? 'cancelled_at' : target === 'paused' ? 'paused_at' : null;
       const fields = ['status = $2', 'version = version + 1', 'updated_at = now()'];
@@ -875,6 +899,19 @@ export class ConvoysService {
     if (terminal) {
       await this.store.clearConvoy(convoyId);
       this.hub.closeConvoy(convoyId);
+      await this.voice.closeRoom(convoyId);
+    }
+    if (notifyMembers.length > 0) {
+      const kind: 'convoy_started' | 'convoy_ended' = target === 'active' ? 'convoy_started' : 'convoy_ended';
+      for (const member of notifyMembers) {
+        await this.notifications.create({
+          userId: member.user_id,
+          kind,
+          threadKey: `convoy:${convoyId}:${kind}`,
+          sourceUserId: userId,
+          payload: { convoyId },
+        }).catch(() => null);
+      }
     }
     return { convoyId, status: target, version: result.version };
   }

@@ -29,6 +29,16 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
+      - name: OpenAPI drift
+        # docs/openapi.json is generated from the DTOs. Regenerate and fail if it
+        # differs from what is committed, so the contract never goes stale.
+        run: |
+          npm run openapi
+          git -C .. diff --exit-code -- docs/openapi.json
+        env:
+          NODE_ENV: test
+          AUTH_JWT_SECRET: ci-secret-with-at-least-32-characters
+          PLATE_ENCRYPTION_KEY: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
       # Every suite starts from an empty PGlite database and applies the real
       # migrations through runMigrations, so a broken migration fails this step.
       # Serial on purpose: every file boots its own PGlite database and runs
@@ -121,6 +131,7 @@ jobs:
           exit 1
       - run: npm run test:media
         env:
+          NODE_ENV: test
           MEDIA_S3_INTEGRATION: "1"
           MEDIA_S3_ENDPOINT: http://127.0.0.1:8333
           MEDIA_S3_BUCKET: rj-media-it
@@ -504,3 +515,18 @@ jobs:
         run: |
           echo '--- clamd log (last 60 lines) ---'
           docker logs --tail 60 "${{ job.services.clamav.id }}" 2>&1 || true
+
+  compose-smoke:
+    # Proves ops/docker-compose.dev.yml pulls and reaches healthy, so "tags match
+    # CI" is a checked fact rather than an assertion (D-045).
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose up and wait for healthy
+        run: docker compose -f ops/docker-compose.dev.yml up -d --wait
+      - name: Show service health
+        run: docker compose -f ops/docker-compose.dev.yml ps
+      - name: Compose down
+        if: always()
+        run: docker compose -f ops/docker-compose.dev.yml down -v || true

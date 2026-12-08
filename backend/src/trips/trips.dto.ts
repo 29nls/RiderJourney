@@ -3,10 +3,13 @@ import {
   ArrayMaxSize,
   IsArray,
   IsISO8601,
+  IsIn,
   IsInt,
   IsNumber,
   IsOptional,
+  IsString,
   IsUUID,
+  Length,
   Max,
   Min,
   ValidateNested,
@@ -64,6 +67,59 @@ export class TripPointsDto {
   @ValidateNested({ each: true })
   @Type(() => TripPointDto)
   points!: TripPointDto[];
+}
+
+export class TripSharingDto {
+  @IsIn(['private', 'shared'])
+  visibility!: 'private' | 'shared';
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  sharedWith?: string[];
+}
+
+export class TripWaypointDto {
+  @IsInt()
+  @Min(0)
+  seq!: number;
+
+  @IsOptional()
+  @IsString()
+  @Length(0, 280)
+  note?: string;
+
+  @IsOptional()
+  @IsUUID()
+  mediaId?: string;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  lat?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  lng?: number;
+}
+
+export class TripWaypointQueryDto {
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(200)
+  limit?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  cursor?: number;
 }
 
 export class TripListQueryDto {

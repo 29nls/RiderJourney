@@ -86,3 +86,23 @@ Aturan:
 | Rotasi layar saat dialog izin | State tidak hilang; tidak ada permintaan ganda |
 
 Semua skenario di atas belum dijalankan pada Fase 0.
+
+## 5. Baterai, Doze, dan OEM background-kill (D-052)
+
+Server tidak dapat memaksa sistem/OEM menjaga proses. Mitigasi aplikasi:
+
+- Foreground service `type location` dengan notifikasi permanen selama sesi; sampling **adaptif** (5 s bergerak, 30 s diam) supaya diam tidak menguras baterai dan tidak dipandang boros.
+- Titik disimpan ke Room lebih dulu lalu dikirim batch (WorkManager); kegagalan jaringan tidak menghapus data.
+- Berbagi bisa dijeda/dihentikan dari notifikasi; status selalu terlihat.
+- Doze/App Standby: FGS lokasi tetap berjalan, tetapi pembaruan lokasi dapat melambat; UI menandai lokasi **stale**, bukan live.
+- Panduan OEM (mis. MIUI/EMUI/ColorOS) untuk mengecualikan aplikasi dari penghematan baterai disajikan di onboarding/setting; **belum diverifikasi** karena butuh perangkat nyata.
+- Revocation: mencabut izin lokasi menghentikan service dan menyimpan status sesi.
+
+Semua perilaku perangkat ini **belum dijalankan** di lingkungan ini (tidak ada emulator/perangkat atau JDK/Android SDK).
+
+## 6. Voice intercom (D-053)
+
+- `FOREGROUND_SERVICE_MICROPHONE` dideklarasikan bersama service `VoiceForegroundService` (`foregroundServiceType="microphone"`); `RECORD_AUDIO` diminta dengan rationale sebelum join.
+- `BLUETOOTH_CONNECT` (API 31+) diminta saat memilih routing Bluetooth; tanpa izin audio tetap lewat speaker/earpiece.
+- Android 12+ menolak start FGS microphone dari background (`ForegroundServiceStartNotAllowedException`); Android 14+ memeriksa `RECORD_AUDIO` saat pembuatan (`SecurityException`). Karena itu voice **hanya** dimulai dari aksi UI foreground; kegagalan ditangani tanpa crash.
+- Mikrofon tidak pernah dibuka tanpa aksi pengguna (PTT ditekan atau mode open-mic dipilih).

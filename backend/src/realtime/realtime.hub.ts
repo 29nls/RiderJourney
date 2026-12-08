@@ -1,4 +1,4 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { v7 as uuidv7 } from 'uuid';
 import WebSocket from 'ws';
 import { REALTIME_STORE, type RealtimeStore } from './realtime.store.js';
@@ -8,7 +8,7 @@ export type RealtimeClient = {
   socket: WebSocket;
   userId: string;
   convoyId: string;
-  role: 'leader' | 'co_leader' | 'member';
+  role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   capabilities: TicketCapabilities;
   connectedAt: number;
   lastLocationAt: number;
@@ -17,11 +17,25 @@ export type RealtimeClient = {
 };
 
 @Injectable()
-export class RealtimeHub {
+export class RealtimeHub implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(RealtimeHub.name);
   private readonly rooms = new Map<string, Set<RealtimeClient>>();
+  private readonly instanceId = uuidv7();
 
   constructor(@Inject(REALTIME_STORE) private readonly store: RealtimeStore) {}
+
+  async onModuleInit(): Promise<void> {
+    // Deliver events that other API instances published to this instance's
+    // sockets. Single-process (memory) stores never fire this.
+    await this.store.onEventBroadcast((convoyId, event, origin) => {
+      if (origin === this.instanceId) return;
+      this.deliverLocal(convoyId, event);
+    });
+  }
+
+  async onModuleDestroy(): Promise<void> {
+    this.rooms.clear();
+  }
 
   add(client: RealtimeClient): void {
     let room = this.rooms.get(client.convoyId);
@@ -59,6 +73,21 @@ export class RealtimeHub {
     return [...this.rooms.keys()];
   }
 
+  /** Sends an already-stored event to this instance's room members only. */
+  deliverLocal(convoyId: string, event: StoredEvent): void {
+    const room = this.rooms.get(convoyId);
+    if (!room) return;
+    const encoded = JSON.stringify(event);
+    for (const client of room) {
+      if (client.socket.readyState === WebSocket.OPEN) client.socket.send(encoded);
+    }
+  }
+
+  /**
+   * Stores the event (single sequence per room), delivers it to local clients,
+   * then fans it out to other instances over the store's bus so every member's
+   * socket hears it once (D-050).
+   */
   async publish(convoyId: string, type: string, data: Record<string, unknown>): Promise<StoredEvent> {
     const seq = await this.store.nextSeq(convoyId);
     const event: StoredEvent = {
@@ -71,13 +100,8 @@ export class RealtimeHub {
       data,
     };
     await this.store.appendEvent(convoyId, event);
-    const room = this.rooms.get(convoyId);
-    if (room) {
-      const encoded = JSON.stringify(event);
-      for (const client of room) {
-        if (client.socket.readyState === WebSocket.OPEN) client.socket.send(encoded);
-      }
-    }
+    this.deliverLocal(convoyId, event);
+    await this.store.broadcastEvent(convoyId, event, this.instanceId);
     return event;
   }
 

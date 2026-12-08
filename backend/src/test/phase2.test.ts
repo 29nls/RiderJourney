@@ -177,7 +177,7 @@ before(async () => {
   process.env.CONVOY_CAPACITY_MAX = '30';
   db = await PGliteDatabase.create();
   const applied = await runMigrations(db);
-  assert.deepEqual(applied, ['0001_init.sql', '0002_convoys.sql', '0003_phase3.sql', '0004_phase4.sql', '0005_community.sql', '0006_phase4_social.sql', '0007_phase5.sql', '0008_phase1.sql', '0009_phase6.sql', '0010_phase6_1.sql', '0011_phase6_2.sql', '0012_phase6_3.sql', '0013_phase6_4.sql']);
+  assert.deepEqual(applied, ['0001_init.sql', '0002_convoys.sql', '0003_phase3.sql', '0004_phase4.sql', '0005_community.sql', '0006_phase4_social.sql', '0007_phase5.sql', '0008_phase1.sql', '0009_phase6.sql', '0010_phase6_1.sql', '0011_phase6_2.sql', '0012_phase6_3.sql', '0013_phase6_4.sql', '0014_oidc.sql', '0015_convoy_realtime.sql', '0016_trips_push.sql']);
   const built = await buildTestApp(db, new SwitchableRoutingProvider(), new StubGeocodingProvider());
   app = built.app;
   tokens = app.get(TokenService);
@@ -516,6 +516,17 @@ test('realtime authorization, isolation, stale, reconnect, and leader handoff', 
   cSocket.ws.send(JSON.stringify(location(new Date().toISOString())));
   await sleep(250);
   assert.equal(reconnected.events.length, leftEventCount, 'left member must not receive new room events');
+
+  // A stranger to this convoy cannot read its positions at all.
+  const strangerPositions = await api().get(`/v1/convoys/${convoyId}/positions`).set(auth(g.token));
+  assert.equal(strangerPositions.status, 404, JSON.stringify(strangerPositions.body));
+  // A member who left loses position access immediately.
+  const leftPositions = await api().get(`/v1/convoys/${convoyId}/positions`).set(auth(b.token));
+  assert.equal(leftPositions.status, 404, JSON.stringify(leftPositions.body));
+  // A requested-but-unapproved user never sees a position.
+  const requestedPositions = await api().get(`/v1/convoys/${convoyId}/positions`).set(auth(d.token));
+  assert.equal(requestedPositions.status, 200);
+  assert.deepEqual(requestedPositions.body.items, []);
 
   const beforeComplete = await convoy(c, convoyId);
   const complete = await api()

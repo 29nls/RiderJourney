@@ -105,13 +105,15 @@ Pemisahan ini mengikuti PRD 15 Fase 0 ("environments dev/staging/prod") dan prom
 
 ```text
 RiderJourney/
-  android/                 # aplikasi Kotlin, multi-modul (Fase 1)
-  backend/                 # NestJS modular monolith + worker (Fase 1)
-  admin/                   # Next.js admin (Fase 1, minimal)
-  infra/                   # docker-compose lokal, migration runner, CI (Fase 1)
+  android/                 # aplikasi Kotlin, satu modul (target multi-modul, D-043)
+  backend/                 # NestJS modular monolith + worker
+  admin/                   # Next.js admin
+  ops/                     # runbook, backup/restore, docker-compose dev
   docs/                    # dokumen ini
   PRD_RiderJourney.md      # sumber kebutuhan (root, lihat D-001)
 ```
+
+Tidak ada direktori `infra/` terpisah; orkestrasi dev dan operasional tinggal di `ops/` (D-045).
 
 Fase 0 belum membuat direktori aplikasi; alasan ada di `DECISIONS.md` D-011.
 

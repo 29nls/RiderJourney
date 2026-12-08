@@ -14,7 +14,13 @@ class LiveKitVoiceSession @Inject constructor(
 
     override suspend fun connect(url: String, token: String) {
         room.connect(url, token)
-        room.localParticipant.setMicrophoneEnabled(true)
+        // Never open the mic implicitly: the caller enables it only for an
+        // explicit mode (open-mic) or a physical push-to-talk press.
+        room.localParticipant.setMicrophoneEnabled(false)
+    }
+
+    override suspend fun setMuted(muted: Boolean) {
+        room.localParticipant.setMicrophoneEnabled(!muted)
     }
 
     override suspend fun disconnect() {

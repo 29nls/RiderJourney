@@ -18,6 +18,7 @@ export class VoiceController {
   @Post('leave')
   @HttpCode(200)
   leave(@CurrentUser() user: UserRow, @Param('id') id: string) {
-    return this.voice.leave(user.id, id);
+    // (convoyId, userId): the path id is the convoy, not the user.
+    return this.voice.leave(id, user.id);
   }
 }

@@ -157,6 +157,10 @@ class VoiceViewModelTest {
             connectError?.let { throw it }
         }
 
+        override suspend fun setMuted(muted: Boolean) {
+            // No-op for the fake; the real session toggles the LiveKit mic.
+        }
+
         override suspend fun disconnect() {
             disconnectCalls++
         }

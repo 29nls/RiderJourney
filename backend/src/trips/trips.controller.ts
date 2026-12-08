@@ -1,8 +1,8 @@
-import { Body, Controller, Get, HttpCode, Param, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Param, Patch, Post, Query, UseGuards } from '@nestjs/common';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { UserRow } from '../auth/auth.types.js';
-import { StartTripDto, TripListQueryDto, TripPointsDto, TripPointsQueryDto } from './trips.dto.js';
+import { StartTripDto, TripListQueryDto, TripPointsDto, TripPointsQueryDto, TripSharingDto, TripWaypointDto, TripWaypointQueryDto } from './trips.dto.js';
 import { TripsService } from './trips.service.js';
 
 @Controller('v1/trips')
@@ -57,5 +57,20 @@ export class TripsController {
   @Get(':id/points')
   points(@CurrentUser() user: UserRow, @Param('id') id: string, @Query() query: TripPointsQueryDto) {
     return this.trips.points(user.id, id, query.limit ?? 200, query.cursor);
+  }
+
+  @Patch(':id/sharing')
+  sharing(@CurrentUser() user: UserRow, @Param('id') id: string, @Body() dto: TripSharingDto) {
+    return this.trips.setSharing(user.id, id, dto);
+  }
+
+  @Get(':id/waypoints')
+  waypoints(@CurrentUser() user: UserRow, @Param('id') id: string, @Query() query: TripWaypointQueryDto) {
+    return this.trips.waypoints(user.id, id, query.limit ?? 100, query.cursor);
+  }
+
+  @Post(':id/waypoints')
+  addWaypoint(@CurrentUser() user: UserRow, @Param('id') id: string, @Body() dto: TripWaypointDto) {
+    return this.trips.addWaypoint(user.id, id, dto);
   }
 }

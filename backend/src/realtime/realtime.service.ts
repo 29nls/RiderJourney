@@ -7,7 +7,7 @@ import { REALTIME_STORE, type RealtimeStore } from './realtime.store.js';
 import type { RealtimeTicket, StoredPosition } from './realtime.types.js';
 
 export type ActiveMemberAccess = {
-  role: 'leader' | 'co_leader' | 'member';
+  role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   sharingConsent: boolean;
   convoyStatus: string;
 };
@@ -16,7 +16,7 @@ type SnapshotMember = {
   user_id: string;
   display_name: string;
   username: string;
-  role: 'leader' | 'co_leader' | 'member';
+  role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   status: string;
   sharing_consent: boolean;
   last_seen_at: Date | null;
@@ -31,7 +31,7 @@ export class RealtimeService {
   ) {}
 
   async activeMember(convoyId: string, userId: string): Promise<ActiveMemberAccess> {
-    const rows = await this.db.query<{ role: 'leader' | 'co_leader' | 'member'; sharing_consent: boolean; status: string }>(
+    const rows = await this.db.query<{ role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member'; sharing_consent: boolean; status: string }>(
       `SELECT m.role, m.sharing_consent, c.status
        FROM convoys c JOIN convoy_members m ON m.convoy_id = c.id
        WHERE c.id = $1 AND m.user_id = $2 AND m.status = 'active'`,
@@ -99,7 +99,7 @@ export class RealtimeService {
       version: number;
       route_id: string | null;
       route_version: number;
-      role: 'leader' | 'co_leader' | 'member';
+      role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
       sharing_consent: boolean;
     }>(
       `SELECT c.id, c.status, c.version, c.route_id, c.route_version, m.role, m.sharing_consent

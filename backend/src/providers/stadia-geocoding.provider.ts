@@ -1,3 +1,4 @@
+import { throwIfRateLimited } from './error.js';
 import { ProviderFailure, type GeocodingProvider, type PlaceResult } from './types.js';
 
 type StadiaGeocodingResponse = {
@@ -29,6 +30,9 @@ export class StadiaGeocodingProvider implements GeocodingProvider {
       response = await fetch(url, { signal: AbortSignal.timeout(8000) });
     } catch {
       throw new ProviderFailure('PROVIDER_UNAVAILABLE', 'Geocoding provider tidak dapat dihubungi.');
+    }
+    if (response.status === 429) {
+      throwIfRateLimited(response, 'Geocoding provider sedang membatasi permintaan (kuota habis).');
     }
     if (!response.ok) {
       throw new ProviderFailure('PROVIDER_UNAVAILABLE', `Geocoding provider mengembalikan HTTP ${response.status}.`);

@@ -7,7 +7,7 @@ export type RealtimeTicket = {
   hash: string;
   userId: string;
   convoyId: string;
-  role: 'leader' | 'co_leader' | 'member';
+  role: 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
   capabilities: TicketCapabilities;
   expiresAt: number;
 };

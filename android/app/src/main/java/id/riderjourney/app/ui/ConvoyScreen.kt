@@ -38,6 +38,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import id.riderjourney.app.data.api.ConvoyDto
 import id.riderjourney.app.data.api.ConvoyMemberDto
+import id.riderjourney.app.domain.Geo
 import id.riderjourney.app.ui.components.MapMarker
 import id.riderjourney.app.ui.components.MessageBanner
 import id.riderjourney.app.ui.components.RiderMap
@@ -229,6 +230,8 @@ fun ConvoyScreen(viewModel: ConvoyViewModel = hiltViewModel()) {
                             lat = position.lat,
                             lng = position.lng,
                             stale = position.stale,
+                            role = member.role,
+                            headingDeg = position.headingDeg,
                         )
                     }
                     val routePoints = state.route?.geometry?.coordinates.orEmpty().mapNotNull { coordinate ->
@@ -238,7 +241,18 @@ fun ConvoyScreen(viewModel: ConvoyViewModel = hiltViewModel()) {
                             null
                         }
                     }
-                    RiderMap(Modifier.fillMaxWidth().height(260.dp), markers, routePoints)
+                    RiderMap(Modifier.fillMaxWidth().height(260.dp), markers, routePoints, userLocation = state.self)
+                    val leaderPosition = state.positions.firstOrNull { membersById[it.userId]?.role == "leader" }
+                    val self = state.self
+                    if (self != null && leaderPosition != null) {
+                        val distance = Geo.distanceM(self.lat, self.lng, leaderPosition.lat, leaderPosition.lng)
+                        val shown = if (distance < 1000.0) distance.toInt().toString() + " m" else String.format(Locale.US, "%.1f km", distance / 1000.0)
+                        Text(
+                            "Jarak ke leader: " + shown,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
                     state.route?.let { route ->
                         Text(
                             "Rute bersama: ${String.format(Locale.US, "%.1f", route.distanceM / 1000.0)} km • ${route.durationS / 60} menit",

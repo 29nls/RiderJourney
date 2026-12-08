@@ -7,7 +7,12 @@ import { AppModule } from './app.module.js';
 import { APP_CONFIG, type AppConfig } from './config/env.js';
 import { configureApp } from './app.setup.js';
 
-const app = await NestFactory.create(AppModule, { logger: false });
+// The exported contract always includes every module, even ones disabled at
+// runtime, so the spec stays the full surface (D-044).
+const app = await NestFactory.create(
+  AppModule.register({ feed: true, communities: true, posts: true, rewards: true, billing: true, voice: true }),
+  { logger: false },
+);
 const config = app.get<AppConfig>(APP_CONFIG);
 configureApp(app, config);
 const document = SwaggerModule.createDocument(

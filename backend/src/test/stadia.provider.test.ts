@@ -22,6 +22,21 @@ afterEach(() => {
   calls = [];
 });
 
+test('Stadia maps HTTP 429 to PROVIDER_RATE_LIMITED with Retry-After', async () => {
+  globalThis.fetch = async () =>
+    new Response('rate limited', { status: 429, headers: { 'retry-after': '120' } });
+  const provider = new StadiaRoutingProvider('***', 'https://api.stadiamaps.com');
+  await assert.rejects(
+    () => provider.preview({ origin: { lat: -6.2, lng: 106.8 }, destination: { lat: -6.3, lng: 106.9 }, waypoints: [], alternatives: false }),
+    (error: unknown) => {
+      assert.ok(error instanceof ProviderFailure);
+      assert.equal(error.code, 'PROVIDER_RATE_LIMITED');
+      assert.equal(error.retryAfterSeconds, 120);
+      return true;
+    },
+  );
+});
+
 test('Stadia routing uses motor scooter costing and decodes polyline6', async () => {
   stubFetch({
     trip: {

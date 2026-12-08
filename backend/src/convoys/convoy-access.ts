@@ -1,8 +1,10 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { Database } from '../db/database.js';
 
+export type ConvoyRole = 'leader' | 'co_leader' | 'road_captain' | 'sweeper' | 'member';
+
 export type ConvoyMemberRow = {
-  role: 'leader' | 'co_leader' | 'member';
+  role: ConvoyRole;
   status: string;
   convoy_status: string;
   display_name: string;

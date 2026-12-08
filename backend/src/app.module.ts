@@ -1,7 +1,8 @@
-import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
+import { DynamicModule, MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { CoreModule } from './core.module.js';
+import { loadFeatureFlags, type FeatureFlags } from './config/features.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { VehiclesModule } from './vehicles/vehicles.module.js';
@@ -31,41 +32,51 @@ import { ConfigController } from './config/config.controller.js';
 import { RequestIdMiddleware } from './common/request-id.middleware.js';
 import { LoggingMiddleware } from './common/logging.middleware.js';
 
-@Module({
-  imports: [
-    ThrottlerModule.forRoot([
-      { ttl: 60_000, limit: 120, skipIf: () => process.env.NODE_ENV === 'test' },
-    ]),
-    CoreModule,
-    AuthModule,
-    UsersModule,
-    VehiclesModule,
-    PlacesModule,
-    RoutesModule,
-    TripsModule,
-    ConvoysModule,
-    RealtimeModule,
-    ChatModule,
-    HazardsModule,
-    VoiceModule,
-    MediaModule,
-    NotificationsModule,
-    SocialModule,
-    CommunityModule,
-    PostsModule,
-    AlbumsModule,
-    ReplayModule,
-    PostersModule,
-    RewardsModule,
-    BillingModule,
-    RedeemModule,
-    OpsModule,
-    AdminModule,
-  ],
-  controllers: [HealthController, ConfigController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
-})
+@Module({})
 export class AppModule implements NestModule {
+  /**
+   * A module whose feature flag is off is not registered at all, so its routes
+   * return the router-level 404 (D-044). Rewards and billing are gated first;
+   * more client-less modules join as their flags are added.
+   */
+  static register(flags: FeatureFlags = loadFeatureFlags()): DynamicModule {
+    return {
+      module: AppModule,
+      imports: [
+        ThrottlerModule.forRoot([
+          { ttl: 60_000, limit: 120, skipIf: () => process.env.NODE_ENV === 'test' },
+        ]),
+        CoreModule,
+        AuthModule,
+        UsersModule,
+        VehiclesModule,
+        PlacesModule,
+        RoutesModule,
+        TripsModule,
+        ConvoysModule,
+        RealtimeModule,
+        ChatModule,
+        HazardsModule,
+        ...(flags.voice ? [VoiceModule] : []),
+        MediaModule,
+        NotificationsModule,
+        ...(flags.feed ? [SocialModule] : []),
+        ...(flags.communities ? [CommunityModule] : []),
+        ...(flags.posts ? [PostsModule] : []),
+        AlbumsModule,
+        ReplayModule,
+        PostersModule,
+        ...(flags.rewards ? [RewardsModule] : []),
+        ...(flags.billing ? [BillingModule] : []),
+        RedeemModule,
+        OpsModule,
+        AdminModule,
+      ],
+      controllers: [HealthController, ConfigController],
+      providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+    };
+  }
+
   configure(consumer: MiddlewareConsumer): void {
     consumer.apply(RequestIdMiddleware, LoggingMiddleware).forRoutes('*');
   }

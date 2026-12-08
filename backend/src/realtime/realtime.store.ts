@@ -19,6 +19,10 @@ export interface RealtimeStore {
   eventsSince(convoyId: string, sinceSeq: number, limit: number): Promise<StoredEvent[]>;
   hasEventsBefore(convoyId: string, seq: number): Promise<boolean>;
   incrementRateLimit(key: string, ttlSeconds: number): Promise<number>;
+  /** Cross-instance fan-out: publish an already-stored event to other instances. */
+  broadcastEvent(convoyId: string, event: StoredEvent, origin: string): Promise<void>;
+  /** Subscribe to other instances' events. The memory store is a no-op. */
+  onEventBroadcast(handler: (convoyId: string, event: StoredEvent, origin: string) => void): Promise<void>;
   kind(): 'redis' | 'memory';
 }
 
@@ -148,6 +152,11 @@ export class MemoryRealtimeStore implements RealtimeStore {
     return next;
   }
 
+  // Single process: no other instance to notify.
+  async broadcastEvent(): Promise<void> {}
+
+  async onEventBroadcast(): Promise<void> {}
+
   kind(): 'redis' | 'memory' {
     return 'memory';
   }
@@ -155,6 +164,8 @@ export class MemoryRealtimeStore implements RealtimeStore {
 
 export class RedisRealtimeStore implements RealtimeStore, OnModuleDestroy {
   private readonly positionTtl = 300;
+  private sub: Redis | null = null;
+  static readonly BUS_CHANNEL = 'rj:convoy:bus';
   constructor(private readonly redis: Redis) {}
 
   private posKey(convoyId: string, userId: string): string {
@@ -266,11 +277,33 @@ export class RedisRealtimeStore implements RealtimeStore, OnModuleDestroy {
     return value;
   }
 
+  async broadcastEvent(convoyId: string, event: StoredEvent, origin: string): Promise<void> {
+    await this.redis.publish(RedisRealtimeStore.BUS_CHANNEL, JSON.stringify({ convoyId, event, origin }));
+  }
+
+  async onEventBroadcast(handler: (convoyId: string, event: StoredEvent, origin: string) => void): Promise<void> {
+    if (!this.sub) {
+      // A subscriber connection cannot run normal commands, so it is separate.
+      this.sub = this.redis.duplicate();
+      this.sub.on('message', (channel: string, message: string) => {
+        if (channel !== RedisRealtimeStore.BUS_CHANNEL) return;
+        try {
+          const payload = JSON.parse(message) as { convoyId: string; event: StoredEvent; origin: string };
+          handler(payload.convoyId, payload.event, payload.origin);
+        } catch {
+          /* ignore malformed bus messages */
+        }
+      });
+    }
+    await this.sub.subscribe(RedisRealtimeStore.BUS_CHANNEL);
+  }
+
   kind(): 'redis' | 'memory' {
     return 'redis';
   }
 
   async onModuleDestroy(): Promise<void> {
+    if (this.sub) await this.sub.quit().catch(() => undefined);
     await this.redis.quit();
   }
 }

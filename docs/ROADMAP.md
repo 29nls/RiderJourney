@@ -249,3 +249,63 @@ Hasil: regresi media E2E run #28 diperbaiki di akar dan **CI verified** pada run
   mint nyata (`awaitServeable`). Batas akses bytes tidak dilonggarkan.
 - Sisa: matriks `quarantined`/`scan_failed` untuk penonton lain, process death,
   WorkManager recovery, gangguan jaringan. Rincian: `PHASE_6_5_3_REPORT.md`.
+
+## 15. Penyelarasan pasca-audit (D-041…D-045)
+
+Keputusan dari audit Phase 6.5.x:
+
+- **Auth** — `AUTH_MODE=local` hanya dev/CI; `NODE_ENV` tanpa default; guard boot menolak di luar `development`/`test` dan diuji (D-041/D-047). Verifier OIDC generik (issuer/JWKS/audience) sudah dibangun dan diuji dengan JWKS stub lokal (D-046); sisa: jalur provisioning akun OIDC (`auth_uid`).
+- **Provider peta** — O-02 ditutup ke MapLibre + Stadia Maps (D-042). HTTP 429 kini dipetakan ke `PROVIDER_RATE_LIMITED` + Retry-After; cache/fallback dan uji kualitas rute nyata masih tersisa.
+- **Android** — satu modul; §7.1 jadi target state (D-043).
+- **Modul tanpa klien** — social/communities/posts/rewards/billing backend-only, default-off; kelima modul tidak di-mount saat off (404) dengan tes (D-044). Klien: posts/social → communities → rewards → billing.
+- **Ops** — tidak ada `infra/`; compose dev di `ops/docker-compose.dev.yml` (D-045); job CI `compose-smoke` menjalankan `up -d --wait` (D-048). Docker tidak tersedia di workspace build ini.
+- **Artefak deploy** — `backend/Dockerfile` (node:24-slim, non-root, NODE_ENV=production); boot AUTH_MODE=oidc diverifikasi lokal (D-049).
+- **Kontrak API** — `docs/openapi.json` di-regenerate (166 path) dengan cek drift di CI (D-049).
+- **Parity v1** — scope = siklus hidup konvoi + peta live + voice intercom + riwayat trip; sisanya di balik flag (D-048). Spesifikasi perilaku + gap analysis: `docs/PRODUCT_PARITY.md`.
+
+## 16. Konvoi realtime (backend, D-050)
+
+Lingkup yang diperluas di backend konvoi (bukan rewrite):
+
+- Peran baru `road_captain` dan `sweeper` (migration 0015; constraint diperluas).
+- Left-behind server-side: jarak jaga + durasi, dapat dikonfigurasi (`CONVOY_BEHIND_DISTANCE_M`, `CONVOY_BEHIND_SECONDS`), event `convoy.member.behind`.
+- Breadcrumb posisi PostGIS (`convoy_positions`) dengan retensi (`CONVOY_BREADCRUMB_RETENTION_DAYS`, job retensi); posisi live tetap Redis.
+- Fan-out antar-instance lewat Redis pub/sub (`rj:convoy:bus`), bukan hanya room in-process.
+- Tes authz/privacy baru: `backend/src/test/convoy-realtime.test.ts`.
+
+Sudah ada sebelumnya (tidak diubah): create/join by code/leave/kick/end, kapasitas server, tiket sekali-pakai, rate limit posisi 1/detik, consent + toggle berbagi, presence/stale, replay `sinceSeq`.
+
+## 17. Voice intercom (backend, D-051)
+
+- LiveKit self-host default (Apache-2.0); Cloud opsional. Dev server di `ops/docker-compose.dev.yml`.
+- `POST /v1/convoys/:id/voice/token`: TTL pendek, room `convoy-{id}` server-derived, anggota aktif saja, grant publish+subscribe saja, cap peserta, rate limit token per user, `FEATURE_VOICE` di-enforce via non-mount.
+- Leave/kick/end memanggil LiveKit RoomService `RemoveParticipant`/`DeleteRoom` (best-effort, tidak memblokir perubahan keanggotaan).
+- Secret hanya dari env; tidak masuk bootstrap config.
+- Tes: `backend/src/test/voice.test.ts` (non-member 403, cap 409, klaim token, rate limit 429, leave/kick revoke, close room saat end). LiveKit admin di-fake di tes — klien Twirp tidak dieksekusi tanpa server.
+- Belum: webhook LiveKit (bila dipakai, verifikasi tanda tangan), uji perangkat (Bluetooth/audio), UI Android.
+
+## 18. Android tracking + peta konvoi (D-052)
+
+- `TripTrackingService` (FGS type location): sampling adaptif (bergerak/diam) + aksi notifikasi jeda/lanjut/stop.
+- Alur izin dua langkah: `domain/PermissionFlow` + `ui/LocationDisclosure`; foreground dulu, background terpisah, penolakan ditangani halus.
+- Peta: posisi sendiri + anggota (nama, heading, stale, role leader/sweeper) + jarak ke leader (`domain/Geo`).
+- Status koneksi: `domain/ConvoyConnectionTracker` (connecting/live/stale/offline).
+- Tes unit: domain di atas. **Belum dijalankan** (tidak ada JDK/Android SDK di lingkungan ini).
+- Belum: wiring disclosure ke entry point, transport lokasi konvoi di FGS (D-036), baterai OEM di perangkat nyata.
+
+## 19. Android voice intercom (D-053)
+
+- `VoiceForegroundService` (FGS type microphone), dimulai hanya dari aksi UI foreground; gagal-start OS ditangani (start() → false).
+- State machine murni `domain/VoiceStateMachine` (mic hanya terbuka untuk PTT-press atau open-mic), `domain/VoiceTokenPolicy` (refresh sebelum kedaluwarsa).
+- Notifikasi: aksi mute/leave. Audio focus + ducking; routing speaker/Bluetooth (BLUETOOTH_CONNECT); auto-leave saat kick/konvoi berakhir.
+- Matriks uji manual: `docs/ANDROID_VOICE_TEST_MATRIX.md` — **semua NOT RUN** (tidak ada perangkat/JDK/SDK).
+- Belum: wiring service ↔ Compose state, noise suppression konkret, uji perangkat.
+
+## 20. Trip history + convoy push (D-054)
+
+- Track disederhanakan RDP (epsilon 25 m) saat finish, disimpan di `trips.track_simplified`; titik mentah tetap di PostGIS.
+- Waypoint trip: catatan + foto opsional via pipeline media/ClamAV (`trip_waypoints`, validasi kepemilikan media).
+- Berbagi trip eksplisit: privat default; `PATCH /v1/trips/:id/sharing` + akses read untuk penerima saja.
+- Push convoy: invite/started/ended/member-left-behind, opt-out `convoy`, tanpa lokasi di payload.
+- Tes: `backend/src/test/rdp.test.ts`, `trips_push.test.ts`.
+- Di luar scope (tetap off): sticker/share card, music player, screen recording, ads, SOS.

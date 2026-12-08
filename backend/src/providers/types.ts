@@ -24,8 +24,13 @@ export type PlaceResult = {
 
 export class ProviderFailure extends Error {
   constructor(
-    readonly code: 'PROVIDER_NOT_CONFIGURED' | 'PROVIDER_UNAVAILABLE' | 'PROVIDER_INVALID_RESPONSE',
+    readonly code:
+      | 'PROVIDER_NOT_CONFIGURED'
+      | 'PROVIDER_UNAVAILABLE'
+      | 'PROVIDER_RATE_LIMITED'
+      | 'PROVIDER_INVALID_RESPONSE',
     message: string,
+    readonly retryAfterSeconds?: number,
   ) {
     super(message);
   }

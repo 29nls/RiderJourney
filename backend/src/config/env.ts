@@ -3,7 +3,10 @@ export type AppConfig = {
   port: number;
   databaseUrl: string;
   databaseSsl: boolean;
-  authMode: 'local';
+  authMode: 'local' | 'oidc';
+  oidcIssuer: string;
+  oidcAudience: string;
+  oidcJwksUrl: string;
   jwtSecret: string;
   accessTtlSeconds: number;
   refreshTtlDays: number;
@@ -26,6 +29,10 @@ export type AppConfig = {
   convoyCapacityDefault: number;
   convoyCapacityMax: number;
   convoyInviteLinkBase: string;
+  convoyBehindDistanceM: number;
+  convoyBehindSeconds: number;
+  convoyBreadcrumbIntervalSeconds: number;
+  convoyBreadcrumbRetentionDays: number;
   chatRateLimitPerMinute: number;
   chatTypingCharsPerSecond: number;
   hazardTtlSeconds: number;
@@ -36,6 +43,8 @@ export type AppConfig = {
   livekitApiKey: string;
   livekitApiSecret: string;
   voiceTokenTtlSeconds: number;
+  livekitMaxParticipants: number;
+  voiceTokenRateLimitPerMinute: number;
   contactKey: Buffer | null;
   mediaS3Endpoint: string;
   mediaS3Bucket: string;
@@ -102,13 +111,31 @@ function positiveFloat(value: string | undefined, fallback: number): number {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
-  const nodeEnv = env.NODE_ENV ?? 'development';
+  // NODE_ENV is required and never defaults: an unset value previously meant
+  // "development", which made the auth guard below fail open.
+  const nodeEnv = env.NODE_ENV;
+  if (!nodeEnv) {
+    throw new Error("NODE_ENV must be set (development, test, staging, or production); it no longer defaults");
+  }
   const secret = env.AUTH_JWT_SECRET ?? '';
   if (secret.length < 32) {
     throw new Error('AUTH_JWT_SECRET must be set to at least 32 characters');
   }
-  if ((env.AUTH_MODE ?? 'local') !== 'local') {
-    throw new Error('Only AUTH_MODE=local is implemented in Phase 1');
+  const authMode = (env.AUTH_MODE ?? 'local').toLowerCase();
+  if (authMode !== 'local' && authMode !== 'oidc') {
+    throw new Error("AUTH_MODE must be 'local' or 'oidc'");
+  }
+  // Local email/password auth exists for development and automated tests only.
+  // Every other environment must authenticate through OIDC (D-006/D-041).
+  if (authMode === 'local' && nodeEnv !== 'development' && nodeEnv !== 'test') {
+    throw new Error(
+      'AUTH_MODE=local is allowed only with NODE_ENV=development or test; set AUTH_MODE=oidc for this environment',
+    );
+  }
+  if (authMode === 'oidc') {
+    for (const key of ['OIDC_ISSUER', 'OIDC_JWKS_URL', 'OIDC_AUDIENCE'] as const) {
+      if (!env[key]) throw new Error(`${key} is required when AUTH_MODE=oidc`);
+    }
   }
 
   let plateKey: Buffer | null = null;
@@ -134,7 +161,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     port: int(env.PORT, 3000),
     databaseUrl: env.DATABASE_URL ?? 'postgres://riderjourney:riderjourney@localhost:5432/riderjourney',
     databaseSsl: bool(env.DATABASE_SSL, false),
-    authMode: 'local',
+    authMode,
+    oidcIssuer: env.OIDC_ISSUER ?? '',
+    oidcAudience: env.OIDC_AUDIENCE ?? '',
+    oidcJwksUrl: env.OIDC_JWKS_URL ?? '',
     jwtSecret: secret,
     accessTtlSeconds: int(env.AUTH_ACCESS_TTL_SECONDS, 900),
     refreshTtlDays: int(env.AUTH_REFRESH_TTL_DAYS, 30),
@@ -157,6 +187,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     convoyCapacityDefault: int(env.CONVOY_CAPACITY_DEFAULT, 3),
     convoyCapacityMax: int(env.CONVOY_CAPACITY_MAX, 30),
     convoyInviteLinkBase: env.CONVOY_INVITE_LINK_BASE ?? 'riderjourney://convoy/join?code=',
+    // Left-behind detection: a member is "behind" when they are farther than
+    // convoyBehindDistanceM from the leader for at least convoyBehindSeconds.
+    convoyBehindDistanceM: int(env.CONVOY_BEHIND_DISTANCE_M, 1500),
+    convoyBehindSeconds: int(env.CONVOY_BEHIND_SECONDS, 300),
+    // Breadcrumb sampling and retention for convoy_positions (PostGIS).
+    convoyBreadcrumbIntervalSeconds: int(env.CONVOY_BREADCRUMB_INTERVAL_SECONDS, 30),
+    convoyBreadcrumbRetentionDays: int(env.CONVOY_BREADCRUMB_RETENTION_DAYS, 30),
     chatRateLimitPerMinute: int(env.CHAT_RATE_LIMIT_PER_MINUTE, 30),
     chatTypingCharsPerSecond: positiveFloat(env.CHAT_TYPING_CHARS_PER_SECOND, 4),
     hazardTtlSeconds: int(env.HAZARD_TTL_SECONDS, 7200),
@@ -169,6 +206,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     livekitApiKey: env.LIVEKIT_API_KEY ?? '',
     livekitApiSecret: env.LIVEKIT_API_SECRET ?? '',
     voiceTokenTtlSeconds: int(env.VOICE_TOKEN_TTL_SECONDS, 300),
+    livekitMaxParticipants: int(env.LIVEKIT_MAX_PARTICIPANTS, 30),
+    voiceTokenRateLimitPerMinute: int(env.VOICE_TOKEN_RATE_LIMIT_PER_MINUTE, 20),
     contactKey,
     mediaS3Endpoint: env.MEDIA_S3_ENDPOINT ?? '',
     mediaS3Bucket: env.MEDIA_S3_BUCKET ?? '',

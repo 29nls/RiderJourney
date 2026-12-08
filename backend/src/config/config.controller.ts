@@ -1,5 +1,6 @@
 import { Controller, Get, Inject } from '@nestjs/common';
 import { APP_CONFIG, type AppConfig } from './env.js';
+import { loadFeatureFlags } from './features.js';
 
 @Controller('v1/config')
 export class ConfigController {
@@ -7,10 +8,21 @@ export class ConfigController {
 
   @Get('bootstrap')
   bootstrap() {
+    const flags = loadFeatureFlags();
     return {
       minAppVersion: 1,
       latestAppVersion: 1,
-      features: { convoy: true, voice: false, feed: false, billing: false },
+      // Client bootstrap flags. convoy is the documented exception (client v1
+      // needs it); rewards/billing mirror the boot switches (D-044).
+      features: {
+        convoy: true,
+        voice: flags.voice,
+        feed: flags.feed,
+        communities: flags.communities,
+        posts: flags.posts,
+        rewards: flags.rewards,
+        billing: flags.billing,
+      },
       limits: {
         waypoints: 7,
         tripPointBatch: 500,

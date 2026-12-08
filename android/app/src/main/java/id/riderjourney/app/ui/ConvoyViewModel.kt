@@ -55,6 +55,7 @@ data class ConvoyUiState(
     val loading: Boolean = false,
     val busy: Boolean = false,
     val connection: String = "idle",
+    val self: LatLngDto? = null,
     val error: String? = null,
     val notice: String? = null,
 )
@@ -461,6 +462,8 @@ class ConvoyViewModel @Inject constructor(
     }
 
     private fun publishFix(fix: LocalFix) {
+        // Own position is kept even when sharing is off, so the map can show it.
+        uiState = uiState.copy(self = LatLngDto(fix.lat, fix.lng))
         val convoy = uiState.convoy ?: return
         if (convoy.status != "active" || convoy.sharingConsent != true) return
         realtime.sendLocation(

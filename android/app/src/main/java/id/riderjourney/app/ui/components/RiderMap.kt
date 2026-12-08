@@ -54,7 +54,27 @@ data class MapMarker(
     val lat: Double,
     val lng: Double,
     val stale: Boolean = false,
+    val role: String? = null,
+    val headingDeg: Double? = null,
 )
+
+private fun markerSnippet(marker: MapMarker): String? {
+    if (marker.stale) return "Lokasi stale"
+    val role = when (marker.role) {
+        "leader" -> "Leader"
+        "co_leader" -> "Co-leader"
+        "road_captain" -> "Road captain"
+        "sweeper" -> "Sweeper"
+        else -> null
+    }
+    val heading = marker.headingDeg?.let { " " + it.toInt() + "°" }
+    return when {
+        role != null && heading != null -> role + " • menuju" + heading
+        role != null -> role
+        heading != null -> "menuju" + heading
+        else -> null
+    }
+}
 
 private const val ROUTE_SOURCE = "convoy-route"
 private const val ROUTE_LAYER = "convoy-route-line"
@@ -140,7 +160,7 @@ fun RiderMap(
                 MarkerOptions()
                     .position(LatLng(marker.lat, marker.lng))
                     .title(marker.label)
-                    .snippet(if (marker.stale) "Lokasi stale" else null),
+                    .snippet(markerSnippet(marker)),
             )
         }
         loaded.getStyle { style ->

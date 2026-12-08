@@ -1,0 +1,69 @@
+# Local-only development dependencies for RiderJourney.
+#
+#   docker compose -f ops/docker-compose.dev.yml up -d
+#
+# Postgres/PostGIS, Redis, ClamAV, and a self-hosted LiveKit server. CI does NOT
+# use this file: each job declares its own services inline in
+# .github/workflows/ci.yml. Image tags are pinned (postgis 16-3.4, clamav
+# 1.4.7-debian, livekit-server v1.8.0).
+name: riderjourney-dev
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_USER: riderjourney
+      POSTGRES_PASSWORD: riderjourney
+      POSTGRES_DB: riderjourney
+    ports:
+      - "5432:5432"
+    volumes:
+      - rj_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U riderjourney"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  clamav:
+    image: clamav/clamav:1.4.7-debian
+    ports:
+      - "3310:3310"
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+
+  # Self-hosted LiveKit SFU (Apache-2.0). Dev keys only; production/staging use
+  # a real key/secret from the secret manager (D-051). Match these in the backend
+  # env: LIVEKIT_URL=ws://127.0.0.1:7880, LIVEKIT_API_KEY=devkey,
+  # LIVEKIT_API_SECRET=secret.
+  livekit:
+    image: livekit/livekit-server:v1.8.0
+    command: ["--dev", "--bind", "0.0.0.0"]
+    environment:
+      LIVEKIT_KEYS: "devkey: secret"
+    ports:
+      - "7880:7880"   # signalling (HTTP/WebSocket)
+      - "7881:7881"   # RTC over TCP/TLS
+      - "7882:7882/udp" # RTC over UDP
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7880/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  rj_pgdata:

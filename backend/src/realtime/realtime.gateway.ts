@@ -11,6 +11,17 @@ import { REALTIME_STORE, type RealtimeStore } from './realtime.store.js';
 import { RealtimeService } from './realtime.service.js';
 import type { StoredPosition } from './realtime.types.js';
 import { sha256 } from '../common/crypto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
+
+/** Great-circle distance in meters; enough for a "left behind" threshold. */
+function haversineM(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6_371_000;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLng = toRad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
 
 function rejectSocket(socket: Duplex, status: number, reason: string): void {
   socket.write(`HTTP/1.1 ${status} ${reason}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
@@ -27,6 +38,9 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
   private heartbeatTimer: NodeJS.Timeout | null = null;
   private closing = false;
   private readonly staleNotified = new Map<string, string>();
+  private readonly behindSince = new Map<string, number>();
+  private readonly behindNotified = new Map<string, boolean>();
+  private readonly breadcrumbAt = new Map<string, number>();
 
   constructor(
     @Inject(APP_CONFIG) private readonly config: AppConfig,
@@ -35,6 +49,7 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
     @Inject(RealtimeHub) private readonly hub: RealtimeHub,
     private readonly realtime: RealtimeService,
     private readonly adapterHost: HttpAdapterHost,
+    private readonly notifications: NotificationsService,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -46,7 +61,10 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
     this.server.on('upgrade', this.upgradeHandler);
 
     const staleMs = Math.max(500, Math.min(10_000, (this.config.staleAfterSeconds * 1000) / 2));
-    this.staleTimer = setInterval(() => void this.checkStale(), staleMs);
+    this.staleTimer = setInterval(() => {
+      void this.checkStale();
+      void this.checkBehind().catch((error) => this.hub.logError('Left-behind check failed', error));
+    }, staleMs);
     this.staleTimer.unref();
     this.heartbeatTimer = setInterval(() => this.heartbeat(), 30_000);
     this.heartbeatTimer.unref();
@@ -246,6 +264,7 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
       clientSeq,
     };
     await this.store.setPosition(client.convoyId, position, this.config.positionTtlSeconds);
+    void this.writeBreadcrumb(client.convoyId, position).catch((error) => this.hub.logError('Breadcrumb write failed', error));
     await this.store.setPresence(
       client.convoyId,
       { userId: client.userId, lastSeenAt: position.lastSeenAt, connections: 1 },
@@ -288,6 +307,71 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
     }
   }
 
+  /** Samples a durable breadcrumb into PostGIS, throttled per member. */
+  private async writeBreadcrumb(convoyId: string, position: StoredPosition): Promise<void> {
+    const key = `${convoyId}:${position.userId}`;
+    const now = Date.now();
+    if (now - (this.breadcrumbAt.get(key) ?? 0) < this.config.convoyBreadcrumbIntervalSeconds * 1000) return;
+    this.breadcrumbAt.set(key, now);
+    await this.db.query(
+      `INSERT INTO convoy_positions (id, convoy_id, user_id, point, accuracy_m, heading_deg, speed_mps, recorded_at)
+       VALUES ($1, $2, $3, ST_SetSRID(ST_MakePoint($4, $5), 4326)::geography, $6, $7, $8, $9)`,
+      [uuidv7(), convoyId, position.userId, position.lng, position.lat, position.accuracyM, position.headingDeg, position.speedMps, position.recordedAt],
+    );
+  }
+
+  /**
+   * Left-behind detection: a sharing member farther than the configured
+   * distance from the leader for at least the configured time is flagged once,
+   * and cleared when they close the gap (D-050).
+   */
+  private async checkBehind(): Promise<void> {
+    for (const convoyId of this.hub.roomIds()) {
+      const positions = await this.store.getPositions(convoyId).catch(() => []);
+      if (positions.length < 2) continue;
+      const members = await this.db.query<{ user_id: string; role: string; sharing_consent: boolean }>(
+        `SELECT user_id, role, sharing_consent FROM convoy_members WHERE convoy_id = $1 AND status = 'active'`,
+        [convoyId],
+      );
+      const sharing = new Set(members.filter((m) => m.sharing_consent).map((m) => m.user_id));
+      const byUser = new Map(positions.map((p) => [p.userId, p]));
+      const leader = members.find((m) => m.role === 'leader');
+      const leaderPos = leader ? byUser.get(leader.user_id) : undefined;
+      if (!leader || !leaderPos || !sharing.has(leader.user_id)) continue;
+      const now = Date.now();
+      for (const member of members) {
+        if (member.user_id === leader.user_id || !sharing.has(member.user_id)) continue;
+        const pos = byUser.get(member.user_id);
+        if (!pos) continue;
+        const distanceM = Math.round(haversineM(leaderPos.lat, leaderPos.lng, pos.lat, pos.lng));
+        const key = `${convoyId}:${member.user_id}`;
+        const behind = distanceM > this.config.convoyBehindDistanceM;
+        if (behind) {
+          const since = this.behindSince.get(key) ?? now;
+          this.behindSince.set(key, since);
+          if (!this.behindNotified.get(key) && now - since >= this.config.convoyBehindSeconds * 1000) {
+            this.behindNotified.set(key, true);
+            await this.hub.publish(convoyId, 'convoy.member.behind', { convoyId, userId: member.user_id, leaderId: leader.user_id, distanceM, behind: true });
+            // Push to the leader; carries ids and distance only, no location.
+            void this.notifications.create({
+              userId: leader.user_id,
+              kind: 'convoy_member_behind',
+              threadKey: `convoy:${convoyId}:behind:${member.user_id}`,
+              sourceUserId: member.user_id,
+              payload: { convoyId, memberUserId: member.user_id, distanceM },
+            }).catch(() => null);
+          }
+        } else {
+          this.behindSince.delete(key);
+          if (this.behindNotified.get(key)) {
+            this.behindNotified.set(key, false);
+            await this.hub.publish(convoyId, 'convoy.member.behind', { convoyId, userId: member.user_id, leaderId: leader.user_id, distanceM, behind: false });
+          }
+        }
+      }
+    }
+  }
+
   private heartbeat(): void {
     for (const client of this.wss?.clients ?? []) {
       if (client.readyState === WebSocket.OPEN) client.ping();
@@ -312,7 +396,7 @@ export class RealtimeGateway implements OnApplicationBootstrap, OnApplicationShu
       const candidates = await tx.query<{ user_id: string; role: string }>(
         `SELECT user_id, role FROM convoy_members
          WHERE convoy_id = $1 AND status = 'active' AND user_id <> $2
-         ORDER BY CASE role WHEN 'co_leader' THEN 0 ELSE 1 END, joined_at ASC
+         ORDER BY CASE role WHEN 'co_leader' THEN 0 WHEN 'road_captain' THEN 1 WHEN 'sweeper' THEN 2 ELSE 3 END, joined_at ASC
          LIMIT 1`,
         [client.convoyId, client.userId],
       );

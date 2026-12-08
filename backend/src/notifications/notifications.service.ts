@@ -7,7 +7,8 @@ import type { RegisterPushDeviceDto, UpdateNotificationPreferencesDto } from './
 
 export type NotificationKind =
   | 'follow' | 'follow_request' | 'follow_accepted'
-  | 'like' | 'comment' | 'mention' | 'save' | 'hazard_nearby';
+  | 'like' | 'comment' | 'mention' | 'save' | 'hazard_nearby'
+  | 'convoy_invite' | 'convoy_started' | 'convoy_ended' | 'convoy_member_behind';
 
 export type NewNotification = {
   userId: string;
@@ -49,6 +50,10 @@ const PREFERENCE_BY_KIND: Record<NotificationKind, keyof UpdateNotificationPrefe
   mention: 'mention',
   save: 'comment',
   hazard_nearby: 'hazard',
+  convoy_invite: 'convoy',
+  convoy_started: 'convoy',
+  convoy_ended: 'convoy',
+  convoy_member_behind: 'convoy',
 };
 
 function encodeCursor(createdAt: Date, id: string): string {
@@ -160,8 +165,8 @@ export class NotificationsService {
   async preferences(userId: string) {
     await this.db.query(`INSERT INTO notification_preferences (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [userId]);
     const rows = await this.db.query<{
-      mention: boolean; comment: boolean; follow: boolean; hazard: boolean; quiet_nav: boolean; updated_at: Date;
-    }>(`SELECT mention, comment, follow, hazard, quiet_nav, updated_at FROM notification_preferences WHERE user_id = $1`, [userId]);
+      mention: boolean; comment: boolean; follow: boolean; hazard: boolean; quiet_nav: boolean; convoy: boolean; updated_at: Date;
+    }>(`SELECT mention, comment, follow, hazard, quiet_nav, convoy, updated_at FROM notification_preferences WHERE user_id = $1`, [userId]);
     const row = rows[0];
     return {
       mention: row?.mention ?? true,
@@ -169,6 +174,7 @@ export class NotificationsService {
       follow: row?.follow ?? true,
       hazard: row?.hazard ?? true,
       quietNav: row?.quiet_nav ?? true,
+      convoy: row?.convoy ?? true,
       updatedAt: row ? new Date(row.updated_at).toISOString() : null,
     };
   }
@@ -182,9 +188,10 @@ export class NotificationsService {
          follow = COALESCE($4, follow),
          hazard = COALESCE($5, hazard),
          quiet_nav = COALESCE($6, quiet_nav),
+         convoy = COALESCE($7, convoy),
          updated_at = now()
        WHERE user_id = $1`,
-      [userId, dto.mention ?? null, dto.comment ?? null, dto.follow ?? null, dto.hazard ?? null, dto.quietNav ?? null],
+      [userId, dto.mention ?? null, dto.comment ?? null, dto.follow ?? null, dto.hazard ?? null, dto.quietNav ?? null, dto.convoy ?? null],
     );
     return this.preferences(userId);
   }

@@ -1,3 +1,4 @@
+import { throwIfRateLimited } from './error.js';
 import { ProviderFailure, type RouteOption, type RouteRequest, type RoutingProvider } from './types.js';
 
 type StadiaTrip = {
@@ -90,6 +91,9 @@ export class StadiaRoutingProvider implements RoutingProvider {
       });
     } catch {
       throw new ProviderFailure('PROVIDER_UNAVAILABLE', 'Routing provider tidak dapat dihubungi.');
+    }
+    if (response.status === 429) {
+      throwIfRateLimited(response, 'Routing provider sedang membatasi permintaan (kuota habis).');
     }
     if (!response.ok) {
       throw new ProviderFailure('PROVIDER_UNAVAILABLE', `Routing provider mengembalikan HTTP ${response.status}.`);

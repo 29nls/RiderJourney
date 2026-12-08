@@ -39,6 +39,10 @@ export class UpdateNotificationPreferencesDto {
   @IsOptional()
   @IsBoolean()
   quietNav?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  convoy?: boolean;
 }
 
 export class RegisterPushDeviceDto {

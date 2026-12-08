@@ -8,7 +8,8 @@ import {
 import { v7 as uuidv7 } from 'uuid';
 import { DATABASE, type Database } from '../db/database.js';
 import { isUniqueViolation } from '../common/db-errors.js';
-import type { TripPointDto, TripPointsDto } from './trips.dto.js';
+import type { TripPointDto, TripPointsDto, TripSharingDto, TripWaypointDto } from './trips.dto.js';
+import { simplifyRdp } from './rdp.js';
 
 type TripRow = {
   id: string;
@@ -27,6 +28,7 @@ type TripRow = {
   max_speed_kph: string | number | null;
   point_count: number;
   data_quality: Record<string, number>;
+  visibility: string;
   created_at: Date;
   start_lat: number | null;
   start_lng: number | null;
@@ -49,7 +51,7 @@ const EARTH_RADIUS_M = 6_371_000;
 // plain latitude/longitude here instead of leaking WKB into the API.
 const TRIP_COLUMNS = `id, user_id, vehicle_id, route_id, status, started_at, ended_at, paused_at,
   paused_seconds, distance_m, duration_s, moving_seconds, avg_speed_kph, max_speed_kph,
-  point_count, data_quality, created_at,
+  point_count, data_quality, visibility, created_at,
   ST_Y(start_point::geometry) AS start_lat, ST_X(start_point::geometry) AS start_lng,
   ST_Y(end_point::geometry) AS end_lat, ST_X(end_point::geometry) AS end_lng`;
 
@@ -81,6 +83,7 @@ function summary(row: TripRow) {
     endLocation: row.end_lat === null || row.end_lng === null ? null : { lat: row.end_lat, lng: row.end_lng },
     pointCount: row.point_count,
     dataQuality: row.data_quality,
+    visibility: row.visibility,
     createdAt: new Date(row.created_at).toISOString(),
   };
 }
@@ -110,6 +113,24 @@ export class TripsService {
       throw new NotFoundException({ code: 'NOT_FOUND', title: 'Perjalanan tidak ditemukan', detail: 'Perjalanan tidak ada.' });
     }
     return rows[0];
+  }
+
+  /**
+   * Owner sees their trip; a viewer sees it only when the owner explicitly set
+   * visibility='shared' and listed them. Trips are private by default.
+   */
+  private async tripForViewer(userId: string, id: string): Promise<TripRow> {
+    const owner = await this.db.query<TripRow>(
+      `SELECT ${TRIP_COLUMNS} FROM trips WHERE id = $1 AND user_id = $2`,
+      [id, userId],
+    );
+    if (owner[0]) return owner[0];
+    const shared = await this.db.query<TripRow>(
+      `SELECT ${TRIP_COLUMNS} FROM trips WHERE id = $1 AND visibility = 'shared' AND $2 = ANY(shared_with)`,
+      [id, userId],
+    );
+    if (shared[0]) return shared[0];
+    throw new NotFoundException({ code: 'NOT_FOUND', title: 'Perjalanan tidak ditemukan', detail: 'Perjalanan tidak ada.' });
   }
 
   async active(userId: string) {
@@ -343,7 +364,23 @@ export class TripsService {
       [id, paused],
     );
     await this.recalculate(id);
+    await this.simplifyTrack(id);
     return summary(await this.trip(userId, id));
+  }
+
+  /** Ramer-Douglas-Peucker over the accepted points, stored for replay/read. */
+  private async simplifyTrack(id: string): Promise<void> {
+    const rows = await this.db.query<{ lat: number; lng: number }>(
+      `SELECT ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng
+       FROM trip_points WHERE trip_id = $1 AND quality = 'ok' ORDER BY seq ASC`,
+      [id],
+    );
+    const epsilon = 25;
+    const simplified = simplifyRdp(rows, epsilon);
+    await this.db.query(
+      `UPDATE trips SET track_simplified = $2::jsonb, track_epsilon_m = $3 WHERE id = $1`,
+      [id, JSON.stringify(simplified), epsilon],
+    );
   }
 
   async list(userId: string, limit = 20, cursor?: string) {
@@ -361,11 +398,36 @@ export class TripsService {
   }
 
   async get(userId: string, id: string) {
-    return summary(await this.trip(userId, id));
+    const row = await this.tripForViewer(userId, id);
+    const track = await this.db.query<{ track_simplified: unknown }>('SELECT track_simplified FROM trips WHERE id = $1', [id]);
+    return {
+      ...summary(row),
+      ownedByMe: row.user_id === userId,
+      trackSimplified: track[0]?.track_simplified ?? [],
+    };
+  }
+
+  async setSharing(userId: string, id: string, dto: TripSharingDto) {
+    await this.trip(userId, id);
+    const recipients = [...new Set((dto.sharedWith ?? []).filter((recipient) => recipient !== userId))];
+    if (dto.visibility === 'shared' && recipients.length === 0) {
+      throw new BadRequestException({ code: 'SHARE_EMPTY', title: 'Penerima kosong', detail: 'Pilih minimal satu penerima untuk berbagi.' });
+    }
+    if (recipients.length > 0) {
+      const found = await this.db.query<{ id: string }>('SELECT id FROM users WHERE id = ANY($1::uuid[])', [recipients]);
+      if (found.length !== recipients.length) {
+        throw new BadRequestException({ code: 'SHARE_UNKNOWN_USER', title: 'Penerima tidak valid', detail: 'Satu atau lebih penerima tidak ditemukan.' });
+      }
+    }
+    await this.db.query(
+      `UPDATE trips SET visibility = $2, shared_with = $3::uuid[], updated_at = now() WHERE id = $1`,
+      [id, dto.visibility, recipients],
+    );
+    return this.get(userId, id);
   }
 
   async points(userId: string, id: string, limit = 200, cursor?: number) {
-    await this.trip(userId, id);
+    await this.tripForViewer(userId, id);
     const rows = await this.db.query<StoredPoint & { speed_mps: number | null; heading_deg: number | null }>(
       `SELECT seq, ST_Y(location::geometry) AS lat, ST_X(location::geometry) AS lng,
               accuracy_m, speed_mps, heading_deg, recorded_at, quality
@@ -387,5 +449,52 @@ export class TripsService {
       })),
       nextCursor: rows.length === limit ? rows[rows.length - 1].seq : null,
     };
+  }
+
+  private waypoint(row: { id: string; seq: number; note: string | null; media_id: string | null; lat: number | null; lng: number | null; created_at: Date }) {
+    return {
+      id: row.id,
+      seq: row.seq,
+      note: row.note,
+      mediaId: row.media_id,
+      location: row.lat === null || row.lng === null ? null : { lat: row.lat, lng: row.lng },
+      createdAt: new Date(row.created_at).toISOString(),
+    };
+  }
+
+  async waypoints(userId: string, id: string, limit = 100, cursor?: number) {
+    await this.tripForViewer(userId, id);
+    const rows = await this.db.query<{ id: string; seq: number; note: string | null; media_id: string | null; lat: number | null; lng: number | null; created_at: Date }>(
+      `SELECT id, seq, note, media_id, lat, lng, created_at FROM trip_waypoints
+       WHERE trip_id = $1 ${cursor !== undefined ? 'AND seq > $3' : ''}
+       ORDER BY seq ASC LIMIT $2`,
+      cursor !== undefined ? [id, limit, cursor] : [id, limit],
+    );
+    return { items: rows.map((row) => this.waypoint(row)), nextCursor: rows.length === limit ? rows[rows.length - 1].seq : null };
+  }
+
+  async addWaypoint(userId: string, id: string, dto: TripWaypointDto) {
+    const trip = await this.trip(userId, id);
+    if (!['active', 'paused', 'finished'].includes(trip.status)) {
+      throw new ConflictException({ code: 'INVALID_TRIP_STATE', title: 'Status tidak valid', detail: 'Waypoint tidak dapat ditambahkan pada sesi ini.' });
+    }
+    if (dto.mediaId) {
+      const media = await this.db.query<{ id: string }>(
+        `SELECT id FROM media_assets WHERE id = $1 AND owner_id = $2 AND status = 'ready'`,
+        [dto.mediaId, userId],
+      );
+      if (!media[0]) {
+        throw new BadRequestException({ code: 'MEDIA_NOT_ATTACHABLE', title: 'Foto tidak dapat dilampirkan', detail: 'Foto harus milik Anda dan sudah selesai diproses.' });
+      }
+    }
+    const rows = await this.db.query<{ id: string; seq: number; note: string | null; media_id: string | null; lat: number | null; lng: number | null; created_at: Date }>(
+      `INSERT INTO trip_waypoints (id, trip_id, author_id, seq, note, media_id, lat, lng)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+       ON CONFLICT (trip_id, seq) DO UPDATE
+         SET note = EXCLUDED.note, media_id = EXCLUDED.media_id, lat = EXCLUDED.lat, lng = EXCLUDED.lng
+       RETURNING id, seq, note, media_id, lat, lng, created_at`,
+      [uuidv7(), id, userId, dto.seq, dto.note ?? null, dto.mediaId ?? null, dto.lat ?? null, dto.lng ?? null],
+    );
+    return this.waypoint(rows[0]);
   }
 }

@@ -96,8 +96,8 @@ export class UpdateConvoyRouteDto {
 }
 
 export class ChangeMemberRoleDto {
-  @IsIn(['co_leader', 'member'])
-  role!: 'co_leader' | 'member';
+  @IsIn(['co_leader', 'road_captain', 'sweeper', 'member'])
+  role!: 'co_leader' | 'road_captain' | 'sweeper' | 'member';
 }
 
 export class TransferLeadershipDto {

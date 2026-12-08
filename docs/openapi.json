@@ -770,6 +770,93 @@
         ]
       }
     },
+    "/v1/trips/{id}/sharing": {
+      "patch": {
+        "operationId": "TripsController_sharing",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripSharingDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Trips"
+        ]
+      }
+    },
+    "/v1/trips/{id}/waypoints": {
+      "get": {
+        "operationId": "TripsController_waypoints",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Trips"
+        ]
+      },
+      "post": {
+        "operationId": "TripsController_addWaypoint",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripWaypointDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Trips"
+        ]
+      }
+    },
     "/v1/convoys": {
       "get": {
         "operationId": "ConvoysController_list",
@@ -1841,16 +1928,6 @@
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CompleteUploadDto"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": ""
@@ -1864,6 +1941,66 @@
     "/v1/media/{id}/url": {
       "get": {
         "operationId": "MediaController_signed",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/v1/media/quota": {
+      "get": {
+        "operationId": "MediaController_storageQuota",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/v1/media/{id}": {
+      "delete": {
+        "operationId": "MediaController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Media"
+        ]
+      }
+    },
+    "/v1/media/{id}/cancel-deletion": {
+      "post": {
+        "operationId": "MediaController_cancelDeletion",
         "parameters": [
           {
             "name": "id",
@@ -3826,6 +3963,267 @@
         ]
       }
     },
+    "/v1/admin/media/workers": {
+      "get": {
+        "operationId": "AdminController_mediaWorkers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/moderation": {
+      "get": {
+        "operationId": "AdminController_mediaModeration",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/moderation/{id}/preview": {
+      "get": {
+        "operationId": "AdminController_mediaPreview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/moderation/{id}/history": {
+      "get": {
+        "operationId": "AdminController_mediaModerationHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/moderation/{id}/decision": {
+      "post": {
+        "operationId": "AdminController_decideMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaModerationDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/moderation/{id}/reopen": {
+      "post": {
+        "operationId": "AdminController_reopenMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaReopenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/deletions/failed": {
+      "get": {
+        "operationId": "AdminController_deletionFailed",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/deletions/{id}/retry": {
+      "post": {
+        "operationId": "AdminController_retryDeletion",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeletionRetryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/deletions/reconcile": {
+      "post": {
+        "operationId": "AdminController_reconcileDeletions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/alerts": {
+      "get": {
+        "operationId": "AdminController_mediaAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/alerts/evaluate": {
+      "post": {
+        "operationId": "AdminController_evaluateAlerts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/v1/admin/media/quota/{userId}/reconcile": {
+      "post": {
+        "operationId": "AdminController_reconcileQuota",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/v1/admin/users": {
       "get": {
         "operationId": "AdminController_users",
@@ -4310,6 +4708,14 @@
         "type": "object",
         "properties": {}
       },
+      "TripSharingDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TripWaypointDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CreateConvoyDto": {
         "type": "object",
         "properties": {}
@@ -4367,10 +4773,6 @@
         "properties": {}
       },
       "CreateUploadDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "CompleteUploadDto": {
         "type": "object",
         "properties": {}
       },
@@ -4455,6 +4857,18 @@
         "properties": {}
       },
       "ConfirmMfaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MediaModerationDecisionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "MediaReopenDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DeletionRetryDto": {
         "type": "object",
         "properties": {}
       },
