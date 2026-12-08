@@ -1,0 +1,17 @@
+# Caddy reverse proxy for the RiderJourney backend.
+#
+# Run on the host (not inside compose). API_DOMAIN / VOICE_DOMAIN / APP_PORT come
+# from the Caddy process environment, e.g.:
+#   API_DOMAIN=api.example.com APP_PORT=3000 caddy run --config ./Caddyfile
+# Caddy issues TLS automatically and upgrades WebSockets (/v1/realtime) on its own.
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	# Health is unauthenticated; the app handles auth per route.
+	reverse_proxy 127.0.0.1:{$APP_PORT:3000}
+}
+
+# Add this block only when self-hosting LiveKit (the voice profile).
+{$VOICE_DOMAIN} {
+	reverse_proxy 127.0.0.1:7880
+}

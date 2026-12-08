@@ -1,0 +1,102 @@
+# Production compose for the RiderJourney backend.
+#
+#   cd ops
+#   cp .env.production.example ../.env.production   # then fill it in
+#   docker compose -f docker-compose.prod.yml build
+#   docker compose -f docker-compose.prod.yml up -d postgres redis
+#   docker compose -f docker-compose.prod.yml run --rm backend node dist/db/migrate-cli.js up
+#   docker compose -f docker-compose.prod.yml up -d backend
+#
+# Optional services are behind profiles so a small host can run without them:
+#   media -> clamav   (docker compose --profile media up -d)
+#   voice -> livekit  (docker compose --profile voice up -d)
+#
+# Secrets live in ../.env.production (never committed). The backend listens on
+# 127.0.0.1 only; put Caddy/Nginx (or a tunnel) in front for TLS.
+name: riderjourney
+
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+    volumes:
+      - rj_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "60", "1"]
+    volumes:
+      - rj_redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  # Profile "media": malware scanning. Without it, set MEDIA_SCANNER=none and
+  # media stays unscanned and is never served to other users.
+  clamav:
+    image: clamav/clamav:1.4.7-debian
+    restart: unless-stopped
+    profiles: ["media"]
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+
+  # Profile "voice": self-hosted LiveKit SFU (Apache-2.0). LIVEKIT_URL handed to
+  # clients must be client-reachable (e.g. wss://voice.example.com), not this
+  # internal name, so put a TLS proxy in front of 7880.
+  livekit:
+    image: livekit/livekit-server:v1.8.0
+    restart: unless-stopped
+    profiles: ["voice"]
+    command: ["--bind", "0.0.0.0"]
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY:?set LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET:?set LIVEKIT_API_SECRET}"
+    ports:
+      - "127.0.0.1:7880:7880"   # signalling, put TLS proxy here
+      - "7881:7881"             # RTC over TCP/TLS
+      - "7882:7882/udp"         # RTC over UDP
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:7880/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file:
+      - ../.env.production
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  rj_pgdata:
+  rj_redis:

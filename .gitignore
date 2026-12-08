@@ -1,3 +1,7 @@
 # Reference material, not part of the app: cloned or kept locally
 /cybersec-skills/
+
+# Production env with real secrets (never commit)
+.env.production
+ops/.env.production
 /.checkpoint-phase3/
