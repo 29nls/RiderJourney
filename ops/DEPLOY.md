@@ -31,7 +31,8 @@ Prereq: Docker + compose plugin, `openssl`, a host that can reach the internet.
    docker compose --env-file ../.env.production -f docker-compose.prod.yml --profile media up -d clamav
    docker compose --env-file ../.env.production -f docker-compose.prod.yml --profile voice up -d livekit
 
-7. TLS: either run Caddy on the host with the Caddyfile (upstream 127.0.0.1:APP_PORT),
+7. TLS: a ready nginx server block (TLS + WebSocket upgrade) is in ops/nginx/riderjourney.conf;
+   or run Caddy on the host with the Caddyfile (upstream 127.0.0.1:APP_PORT),
    or add a server block to an existing nginx that proxies
    `location / { proxy_pass http://127.0.0.1:APP_PORT; proxy_set_header Upgrade $http_upgrade;
    proxy_set_header Connection "upgrade"; }` so /v1/realtime upgrades.
