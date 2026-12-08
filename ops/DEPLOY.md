@@ -10,25 +10,33 @@ Prereq: Docker + compose plugin, `openssl`, a host that can reach the internet.
    cp .env.production.example ../.env.production
    # fill in DB password + secrets; keep NODE_ENV=development until OIDC exists
 
-3. Build and bring up datastores:
-   docker compose -f docker-compose.prod.yml build
-   docker compose -f docker-compose.prod.yml up -d postgres redis
+3. Build and bring up datastores. EVERY compose command needs the env file, or
+   the required-variable interpolation fails (${POSTGRES_USER} etc. live there):
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml build
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml up -d postgres redis
 
 4. Migrations (run once per release):
-   docker compose -f docker-compose.prod.yml run --rm backend node dist/db/migrate-cli.js up
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml run --rm -T backend node dist/db/migrate-cli.js up
 
 5. Backend:
-   docker compose -f docker-compose.prod.yml up -d backend
-   docker compose -f docker-compose.prod.yml ps
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml up -d backend
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml ps
    curl -fsS http://127.0.0.1:${APP_PORT:-3000}/health/ready
 
-6. Optional profiles:
-   docker compose -f docker-compose.prod.yml --profile media up -d clamav
-   docker compose -f docker-compose.prod.yml --profile voice up -d livekit
+   If 127.0.0.1:3000 is already taken (another service on the host), set APP_PORT in
+   .env.production (e.g. 3001); the container still listens on 3000. The backend
+   port is published to 127.0.0.1 only.
 
-7. TLS: run Caddy on the host with the Caddyfile, pointing at 127.0.0.1:APP_PORT.
-   If the domain is behind someone else's Cloudflare account you cannot edit, use a
-   domain you control, or open one port and point an A/AAAA record yourself.
+6. Optional profiles:
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml --profile media up -d clamav
+   docker compose --env-file ../.env.production -f docker-compose.prod.yml --profile voice up -d livekit
+
+7. TLS: either run Caddy on the host with the Caddyfile (upstream 127.0.0.1:APP_PORT),
+   or add a server block to an existing nginx that proxies
+   `location / { proxy_pass http://127.0.0.1:APP_PORT; proxy_set_header Upgrade $http_upgrade;
+   proxy_set_header Connection "upgrade"; }` so /v1/realtime upgrades.
+   If the domain belongs to a Cloudflare account you cannot edit, use a domain you
+   control or add an A/AAAA record yourself. Do not rotate existing tokens.
 
 Notes
 - NODE_ENV=production refuses AUTH_MODE=local; set AUTH_MODE=oidc + OIDC_* to go live.

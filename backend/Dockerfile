@@ -6,6 +6,8 @@ WORKDIR /app
 COPY package.json package-lock.json tsconfig.json tsconfig.build.json ./
 RUN npm ci
 COPY src ./src
+# migrations must be in the build stage or the runtime COPY below finds nothing
+COPY migrations ./migrations
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-slim AS runtime
