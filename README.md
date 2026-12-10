@@ -9,6 +9,7 @@ Repository ini berisi tiga aplikasi dan dokumentasi produknya:
 | `backend/` | API, realtime, migrasi, job operasional | NestJS 11, TypeScript, PostgreSQL + PostGIS, Redis (opsional) |
 | `android/` | Aplikasi rider | Kotlin, Jetpack Compose, Hilt, Room, MapLibre |
 | `admin/` | Konsol operasi dan moderasi | Next.js 16, React 19 |
+| `website/` | Website publik produk | Next.js 16, React 19 |
 | `docs/` | Kontrak, arsitektur, keamanan, rencana test, kesiapan produksi | Markdown |
 | `ops/` | Runbook deployment, insiden, rollback | Markdown |
 
@@ -37,6 +38,17 @@ npm ci
 npm run build
 npm run dev       # http://127.0.0.1:3000
 ```
+
+Website publik:
+
+```bash
+cd website
+npm ci
+npm run build
+npm run dev       # http://127.0.0.1:3002
+```
+
+Tautan unduhan Android ditambahkan ke website setelah build Android tersedia untuk umum. Halaman komunitas publik (CMT-07) menyusul setelah API konten publik dan persetujuan owner tersedia.
 
 Android (JDK 21 dan Android SDK):
 

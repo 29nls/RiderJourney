@@ -3,6 +3,7 @@
     { "name": "RiderJourney (root)", "path": "." },
     { "name": "backend — NestJS API", "path": "backend" },
     { "name": "admin — Next.js console", "path": "admin" },
+    { "name": "website — Next.js public site", "path": "website" },
     { "name": "android — Kotlin rider app", "path": "android" },
     { "name": "docs", "path": "docs" },
     { "name": "ops", "path": "ops" },
@@ -82,6 +83,28 @@
         "command": "npm run build",
         "options": { "cwd": "${workspaceFolder:admin — Next.js console}" },
         "problemMatcher": []
+      },
+      {
+        "label": "website: dev",
+        "type": "shell",
+        "command": "npm run dev",
+        "options": { "cwd": "${workspaceFolder:website — Next.js public site}" },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "website: build",
+        "type": "shell",
+        "command": "npm run build",
+        "options": { "cwd": "${workspaceFolder:website — Next.js public site}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "website: typecheck",
+        "type": "shell",
+        "command": "npm run typecheck",
+        "options": { "cwd": "${workspaceFolder:website — Next.js public site}" },
+        "problemMatcher": ["$tsc"]
       },
       {
         "label": "android: unit test",
