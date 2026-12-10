@@ -45,10 +45,10 @@ Website publik:
 cd website
 npm ci
 npm run build
-npm run dev       # http://127.0.0.1:3002
+npm run dev       # http://127.0.0.1:3003
 ```
 
-Tautan unduhan Android ditambahkan ke website setelah build Android tersedia untuk umum. Halaman komunitas publik (CMT-07) menyusul setelah API konten publik dan persetujuan owner tersedia.
+Tautan unduhan Android ditambahkan ke website setelah build Android tersedia untuk umum. Halaman komunitas publik (CMT-07) menyusul setelah API konten publik dan persetujuan owner tersedia. Status production website ada di `website/app/kesiapan/page.tsx` dan `docs/PRODUCTION_READINESS.md`.
 
 Android (JDK 21 dan Android SDK):
 
