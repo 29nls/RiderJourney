@@ -1,5 +1,19 @@
 # Deploy backend RiderJourney (production compose)
 
+Production auth is OIDC (D-006/D-041): `NODE_ENV=production` refuses
+`AUTH_MODE=local`. Two stacks, same network:
+
+1. Keycloak first (issuer): `cp .env.keycloak.example .env.keycloak` (fill
+   secrets), then `docker compose --env-file .env.keycloak -f
+   docker-compose.keycloak.yml up -d`.
+2. Tunnel (optional, for the public issuer): point `auth.<domain>` at
+   `127.0.0.1:8080` (Cloudflare Tunnel hostname), set
+   `KC_HOSTNAME_URL=https://auth.<domain>` in `.env.keycloak`, recreate
+   Keycloak, then set `OIDC_ISSUER`/`OIDC_JWKS_URL` in `../.env.production`
+   to the same public URLs and restart the backend. The issuer string must
+   exactly match the `iss` claim Keycloak signs.
+3. Backend: steps below.
+
 Prereq: Docker + compose plugin, `openssl`, a host that can reach the internet.
 
 1. Clone / update:
