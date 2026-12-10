@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "bradduvall.kotlin",
+    "mathiasfrohlich.kotlin",
+    "redhat.java",
+    "vscjava.vscode-gradle"
+  ]
+}

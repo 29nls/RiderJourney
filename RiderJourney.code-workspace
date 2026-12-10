@@ -1,0 +1,118 @@
+{
+  "folders": [
+    { "name": "RiderJourney (root)", "path": "." },
+    { "name": "backend — NestJS API", "path": "backend" },
+    { "name": "admin — Next.js console", "path": "admin" },
+    { "name": "android — Kotlin rider app", "path": "android" },
+    { "name": "docs", "path": "docs" },
+    { "name": "ops", "path": "ops" },
+    { "name": "brain", "path": "brain" },
+    { "name": "skills (antislop)", "path": "skills" }
+  ],
+  "settings": {
+    "editor.tabSize": 2,
+    "editor.detectIndentation": false,
+    "files.trimTrailingWhitespace": true,
+    "files.insertFinalNewline": true,
+    "[kotlin]": { "editor.tabSize": 4 },
+    "[java]": { "editor.tabSize": 4 },
+    "typescript.tsdk": "backend/node_modules/typescript/lib",
+    "editor.formatOnSave": false,
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/dist": true,
+      "**/.next": true,
+      "**/build": true,
+      "**/.gradle": true
+    },
+    "files.watcherExclude": {
+      "**/node_modules/**": true,
+      "**/dist/**": true,
+      "**/.next/**": true,
+      "**/build/**": true,
+      "**/.gradle/**": true
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      "dbaeumer.vscode-eslint",
+      "esbenp.prettier-vscode",
+      "bradduvall.kotlin",
+      "mathiasfrohlich.kotlin",
+      "redhat.java",
+      "vscjava.vscode-gradle",
+      "ms-vscode.vscode-typescript-next"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "backend: typecheck",
+        "type": "shell",
+        "command": "npm run typecheck",
+        "options": { "cwd": "${workspaceFolder:backend — NestJS API}" },
+        "problemMatcher": ["$tsc"]
+      },
+      {
+        "label": "backend: test",
+        "type": "shell",
+        "command": "npm test",
+        "options": { "cwd": "${workspaceFolder:backend — NestJS API}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "backend: build",
+        "type": "shell",
+        "command": "npm run build",
+        "options": { "cwd": "${workspaceFolder:backend — NestJS API}" },
+        "problemMatcher": ["$tsc"]
+      },
+      {
+        "label": "admin: dev",
+        "type": "shell",
+        "command": "npm run dev",
+        "options": { "cwd": "${workspaceFolder:admin — Next.js console}" },
+        "isBackground": true,
+        "problemMatcher": []
+      },
+      {
+        "label": "admin: build",
+        "type": "shell",
+        "command": "npm run build",
+        "options": { "cwd": "${workspaceFolder:admin — Next.js console}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "android: unit test",
+        "type": "shell",
+        "command": "./gradlew testDebugUnitTest",
+        "options": { "cwd": "${workspaceFolder:android — Kotlin rider app}" },
+        "problemMatcher": []
+      },
+      {
+        "label": "android: assemble debug",
+        "type": "shell",
+        "command": "./gradlew assembleDebug",
+        "options": { "cwd": "${workspaceFolder:android — Kotlin rider app}" },
+        "problemMatcher": []
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "backend: debug (node)",
+        "type": "node",
+        "request": "launch",
+        "program": "${workspaceFolder:backend — NestJS API}/dist/main.js",
+        "cwd": "${workspaceFolder:backend — NestJS API}",
+        "console": "integratedTerminal",
+        "restart": true,
+        "autoAttachChildProcesses": true,
+        "skipFiles": ["<node_internals>/**"]
+      }
+    ]
+  }
+}
