@@ -1,0 +1,55 @@
+# Keycloak OIDC for RiderJourney production auth (D-006/D-041).
+# Local-only by default: bound to 127.0.0.1:8080. Put Cloudflare Tunnel (or
+# nginx/Caddy TLS) in front for a stable issuer URL once the domain is set;
+# change KC_HOSTNAME_URL then and update OIDC_ISSUER in ../.env.production.
+name: riderjourney-keycloak
+
+services:
+  keycloak-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${KC_DB_USER:?set KC_DB_USER}
+      POSTGRES_PASSWORD: ${KC_DB_PASSWORD:?set KC_DB_PASSWORD}
+      POSTGRES_DB: ${KC_DB_NAME:-keycloak}
+    volumes:
+      - kc_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KC_DB_USER} -d ${KC_DB_NAME:-keycloak}"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.2
+    restart: unless-stopped
+    command: ["start", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/${KC_DB_NAME:-keycloak}
+      KC_DB_USERNAME: ${KC_DB_USER:?set KC_DB_USER}
+      KC_DB_PASSWORD: ${KC_DB_PASSWORD:?set KC_DB_PASSWORD}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_ADMIN_USER:?set KC_ADMIN_USER}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?set KC_ADMIN_PASSWORD}
+      # Set KC_HOSTNAME_URL=https://auth.<domain> once the public domain and
+      # TLS/tunnel exist; issuer must exactly match the iss claim.
+      KC_HOSTNAME_URL: "${KC_HOSTNAME_URL:-}"
+      KC_HOSTNAME_STRICT: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY: passthrough
+    volumes:
+      - ./keycloak-realm.json:/opt/keycloak/data/import/riderjourney.json:ro
+    ports:
+      - "127.0.0.1:${KC_PORT:-8080}:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/health/ready || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  kc_pgdata:

@@ -88,6 +88,9 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    networks:
+      - default
+      - keycloak-net
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     healthcheck:
@@ -100,3 +103,12 @@ services:
 volumes:
   rj_pgdata:
   rj_redis:
+
+networks:
+  # Shared with the Keycloak stack (ops/docker-compose.keycloak.yml) so the
+  # backend can verify tokens against the JWKS at http://keycloak:8080.
+  # The stack name differs (riderjourney-keycloak), so declare it external
+  # under the same network name the keycloak stack creates.
+  keycloak-net:
+    external: true
+    name: riderjourney-keycloak_default

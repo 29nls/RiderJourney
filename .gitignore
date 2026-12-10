@@ -4,4 +4,5 @@
 # Production env with real secrets (never commit)
 .env.production
 ops/.env.production
+ops/.env.keycloak
 /.checkpoint-phase3/
