@@ -6,7 +6,7 @@
  * Scenarios: auth/vehicle setup, PostGIS nearby query, media upload intent,
  * convoy create/join/approve/start, WebSocket snapshot, live location fanout.
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import WebSocket from 'ws';
 
 const BASE = (process.env.LOAD_TEST_BASE_URL ?? 'http://127.0.0.1:3000').replace(/\/$/, '');
@@ -75,28 +75,44 @@ async function setup() {
     users.push({ id: registered.user.id, token: registered.accessToken });
   }
   const leader = users[0];
-  const convoy = await request('/v1/convoys', {
-    method: 'POST',
-    token: leader.token,
-    body: {
-      name: `Load convoy ${suffix}`,
-      meetingPoint: { lat: -6.1754, lng: 106.8272 },
-      destination: { lat: -6.2, lng: 106.85 },
-      capacity: users.length,
-    },
-  });
-  for (const member of users.slice(1)) {
+  // Billing module is unmounted while BILLING_ENABLED=false (D-044), so the
+  // entitlement cannot be read from /v1/subscription. Probe downward instead,
+  // exactly like a client without the subscription surface.
+  let capacity = users.length;
+  let convoy = null;
+  while (!convoy) {
+    try {
+      convoy = await request('/v1/convoys', {
+        method: 'POST',
+        token: leader.token,
+        body: {
+          name: `Load convoy ${suffix}`,
+          meetingPoint: { lat: -6.1754, lng: 106.8272 },
+          destination: { lat: -6.2, lng: 106.85 },
+          capacity,
+        },
+      });
+    } catch (error) {
+      if (capacity > 2 && String(error.message).includes('CONVOY_CAPACITY_NOT_ENTITLED')) {
+        capacity -= 1;
+        continue;
+      }
+      throw error;
+    }
+  }
+  const members = users.slice(1, capacity);
+  for (const member of members) {
     await request('/v1/convoys/join', { method: 'POST', token: member.token, body: { code: convoy.inviteCode } });
     await request(`/v1/convoys/${convoy.id}/members/${member.id}/approve`, { method: 'POST', token: leader.token });
   }
-  for (const user of users) {
+  for (const user of [leader, ...members]) {
     await request(`/v1/convoys/${convoy.id}/sharing`, {
       method: 'PATCH', token: user.token, body: { sharingConsent: true },
     });
   }
   await request(`/v1/convoys/${convoy.id}/start`, { method: 'POST', token: leader.token });
-  counters.setup = users.length;
-  return { users, convoyId: convoy.id };
+  counters.setup = [leader, ...members].length;
+  return { users: [leader, ...members], convoyId: convoy.id };
 }
 
 function openSocket(user, convoyId) {
@@ -131,6 +147,7 @@ async function postGisAndMedia(users) {
         body: {
           purpose: 'hazard_photo', contentType: 'image/jpeg', sizeBytes: 4096,
           clientMediaId: `load-${randomUUID()}`,
+          checksumSha256: createHash('sha256').update(`load-payload-${randomUUID()}`).digest('hex'),
         },
       });
       counters.media += 1;
