@@ -6,3 +6,5 @@
 ops/.env.production
 ops/.env.keycloak
 /.checkpoint-phase3/
+# SeaweedFS self-hosted S3 identity (production media)
+ops/seaweed-s3.json
