@@ -11,6 +11,13 @@
 	reverse_proxy 127.0.0.1:{$APP_PORT:3000}
 }
 
+# Public website (Next.js, website/Dockerfile). Set WEBSITE_DOMAIN to the final
+# HTTPS domain; until then this block stays unused. Caddy issues TLS automatically.
+{$WEBSITE_DOMAIN} {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:{$WEBSITE_PORT:3003}
+}
+
 # Add this block only when self-hosting LiveKit (the voice profile).
 {$VOICE_DOMAIN} {
 	reverse_proxy 127.0.0.1:7880

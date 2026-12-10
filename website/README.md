@@ -1,29 +1,44 @@
 # RiderJourney Website
 
-Website publik RiderJourney. **Draft without direction**: belum ada `DESIGN.md`, palet mengikuti `admin/` (paper, ink, terakota) dan dial ENERGY 2 / RHYTHM 2 / MOTION 1. Halaman ini menjelaskan produk dari PRD dan README root, tanpa klaim pengguna, testimoni, atau harga.
+Website publik RiderJourney: halaman produk statis Next.js 16 (App Router), React 19, TypeScript. Tanpa backend, tanpa akun, tanpa analitik pihak ketiga.
 
-Isi saat ini: beranda produk, `/privasi`, dan `/syarat`. Konten publik komunitas (CMT-07, prioritas P2 di PRD) belum dibuat karena butuh pilihan konten dari owner komunitas dan data publik nyata lewat API.
+Port lokal: 3003 (backend 3000, admin 3001).
 
 ## Menjalankan
 
 ```bash
+cd website
 npm ci
-npm run dev       # http://127.0.0.1:3002
 npm run build
-npm run typecheck
+npm run start   # http://127.0.0.1:3003
 ```
 
-Port 3002 dipakai agar tidak bentrok dengan backend/admin di 3000 dan admin di 3001 (admin README menyebut 3001, root README admin default Next 3000).
+## Produksi (Docker)
+
+Stack mengikuti `ops/docker-compose.prod.yml` (service `website`, bind `127.0.0.1:3003`, Caddy/nginx host di depan untuk TLS):
+
+```bash
+cd ops
+cp .env.production.example ../.env.production   # isi juga NEXT_PUBLIC_SITE_URL bila domain final ada
+docker compose -f docker-compose.prod.yml build website
+docker compose -f docker-compose.prod.yml up -d website
+```
+
+- `website/Dockerfile`: multi-stage, output `standalone`, user non-root, healthcheck `GET /`.
+- `NEXT_PUBLIC_SITE_URL`: domain HTTPS final. Kosong = sitemap kosong dan tanpa canonical absolut (tidak ada domain palsu). Isi hanya setelah domain final ditetapkan.
+- Reverse proxy: blok Caddy ada di `ops/Caddyfile` (`$WEBSITE_DOMAIN`). Blok nginx belum ditulis ke `ops/nginx/riderjourney.conf` karena direktori itu milik root; salin pola blok backend di file yang sama dan ganti upstream ke `127.0.0.1:3003` + domain final saat deploy.
 
 ## Struktur
 
-- `app/`: layout, beranda, `/privasi`, `/syarat`
-- `components/site.tsx`: header, footer, catatan status unduhan
-- `lib/content.ts`: teks modul dari PRD §5; ubah teks di sini, bukan di JSX
-- `next.config.ts`: header keamanan sama dengan `admin/`
+- `app/page.tsx`: beranda produk (hero, cara konvoi, modul, keselamatan, status aplikasi)
+- `app/kesiapan/page.tsx`: status kesiapan production (jujur: domain/legal/Android BLOCKED)
+- `app/privasi/page.tsx`, `app/syarat/page.tsx`: ringkasan privasi dan syarat (label ringkasan, teks legal final menyusul)
+- `app/robots.ts`, `app/sitemap.ts`, `app/not-found.tsx`, `public/favicon.svg`
+- `components/site.tsx`: header, footer, skip link
+- `lib/content.ts`: teks modul, langkah, fakta keselamatan, paragraf legal
 
 ## Batasan sekarang
 
-- Tidak ada tautan unduhan publik. Aplikasi Android belum dirilis untuk umum.
-- Tidak ada halaman komunitas publik. Butuh API konten publik dan persetujuan owner.
-- Tidak ada analitik pihak ketiga.
+- Domain final, teks legal final, dan build Android publik belum tersedia. Website tidak memasang tautan unduhan dan tidak membuka data member privat (CMT-07, PRD §5.8).
+- CSP masih memakai `'unsafe-inline'` untuk script (pola yang sama dengan admin); hardening nonce menyusul.
+- Fitur kontak darurat dan SOS (SAF-06/07) belum tersedia; jangan mengandalkan RiderJourney untuk bantuan darurat.

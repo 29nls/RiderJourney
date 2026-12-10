@@ -7,7 +7,7 @@ export const modules = [
   {
     id: 'konvoi',
     title: 'Konvoi dan posisi langsung',
-    text: 'Buat konvoi lewat undangan atau kode gabung. Posisi anggota terlihat real-time selama sesi aktif dan berhenti dibagikan saat sesi selesai.',
+    text: 'Buat konvoi lewat undangan atau kode gabung. Berbagi posisi bersifat opt-in per sesi: hanya anggota yang menyalakannya yang terlihat, dan hanya selama sesi aktif.',
   },
   {
     id: 'chat',
@@ -22,7 +22,7 @@ export const modules = [
   {
     id: 'garasi',
     title: 'Garasi kendaraan',
-    text: 'Catat motor dan riwayat perawatannya dalam profil rider. Data kendaraan terikat pada akun pemiliknya.',
+    text: 'Catat motor dan riwayat perawatannya dalam profil rider. Data kendaraan terikat pada akun pemiliknya, dan nomor polisi tersimpan terenkripsi.',
   },
   {
     id: 'komunitas',
@@ -38,32 +38,35 @@ export const routeSteps = [
   },
   {
     title: 'Mulai sesi konvoi',
-    text: 'Penyelenggara membuka sesi dan membagikan kode gabung. Anggota bergabung dari aplikasi Android.',
+    text: 'Penyelenggara membuka sesi dan membagikan kode gabung. Anggota bergabung dari aplikasi Android, lalu memilih menyalakan berbagi posisi atau tidak.',
   },
   {
     title: 'Berangkat bersama',
-    text: 'Posisi anggota, chat, dan laporan bahaya berjalan dalam satu sesi. Perjalanan tercatat otomatis untuk riwayat dan poster.',
+    text: 'Posisi anggota yang berbagi, chat, dan laporan bahaya berjalan dalam satu sesi. Perjalanan tercatat otomatis untuk riwayat dan poster.',
   },
 ] as const;
 
 export const safetyFacts = [
-  'Lokasi anggota hanya dibagikan selama sesi konvoi aktif.',
+  'Berbagi posisi bersifat opt-in per sesi konvoi dan berhenti saat sesi selesai atau anggota keluar.',
   'Laporan bahaya kedaluwarsa mengikuti TTL, dan konfirmasi antar rider menaikkan reputasinya.',
   'Komunitas privat memerlukan persetujuan pengurus. Website publik tidak membuka data member privat.',
-  'Kontak darurat disimpan privat dan tidak dapat dilihat komunitas.',
-  'SOS mengirim lokasi dan pesan kepada kontak pilihan, bukan layanan darurat resmi.',
+  'Fitur kontak darurat dan SOS belum tersedia (SAF-06/07 di PRD): belum ada endpoint atau layar SOS. Jangan mengandalkan RiderJourney untuk memanggil bantuan darurat.',
+  'Akun dapat meminta ekspor data dan penghapusan akun dari aplikasi, sesuai kontrol di aplikasi.',
 ] as const;
 
 export const privacyParagraphs = [
   'RiderJourney adalah aplikasi pendamping touring motor. Halaman website ini bersifat informatif dan tidak menyediakan pendaftaran akun. Pendaftaran dan penggunaan layanan dilakukan di aplikasi Android.',
-  'Data akun, profil, kendaraan, rute, dan perjalanan diproses untuk menjalankan layanan aplikasi. Lokasi real-time hanya dibagikan selama sesi konvoi yang aktif, sesuai kontrol pengguna di aplikasi.',
-  'Media yang diunggah memakai bucket privat dengan tautan bertanda waktu. Media yang masih dipakai posting, album, trip, atau komunitas tidak dapat dihapus sampai referensinya dilepas.',
+  'Data akun, profil, kendaraan, rute, dan perjalanan diproses untuk menjalankan layanan aplikasi. Lokasi real-time hanya dibagikan bila rider menyalakan berbagi posisi untuk satu sesi konvoi, dan berhenti saat sesi selesai atau rider keluar. Riwayat trip bersifat privat secara default.',
+  'Nomor polisi disimpan terenkripsi. Media yang diunggah memakai penyimpanan privat: URL bertanda tangan berumur pendek diterbitkan hanya setelah pemeriksaan akses, tidak ada URL publik permanen, dan kredensial penyimpanan tidak pernah dikirim ke aplikasi. Media yang masih dipakai posting, album, trip, atau komunitas tidak dapat dihapus sampai referensinya dilepas.',
   'Konten komunitas privat tidak dibuka lewat website publik. Owner komunitas dapat memilih konten mana yang boleh tampil sebagai halaman publik di fase website komunitas.',
+  'Pengguna dapat meminta ekspor data dan penghapusan akun dari aplikasi. Penghapusan memakai konfirmasi, masa tenggang, dan pencabutan sesi; catatan billing dan audit yang wajib disimpan dipertahankan dalam bentuk tersamar (pseudonim).',
+  'Log permintaan tidak memuat isi pesan, koordinat, token, atau nomor telepon. Belum ada analitik pihak ketiga di website ini.',
 ] as const;
 
 export const termsParagraphs = [
   'RiderJourney adalah aplikasi touring dalam pengembangan. Fitur, ketersediaan, dan nama produk dapat berubah sebelum rilis publik.',
   'Pengguna bertanggung jawab atas keselamatan berkendara sendiri. Informasi rute, bahaya jalan, dan posisi anggota bersifat bantuan koordinasi dan bukan pengganti penilaian pengendara.',
   'Laporan bahaya dari pengguna dapat kedaluwarsa atau memerlukan konfirmasi rider lain. Jangan mengandalkan satu laporan sebagai jaminan kondisi jalan.',
+  'Fitur kontak darurat dan SOS belum tersedia. RiderJourney tidak menghubungi layanan darurat resmi.',
   'Fungsi berbayar dan paket langganan tetap nonaktif secara default sampai checklist kesiapan produksi terpenuhi. Halaman ini tidak menjual paket apa pun.',
 ] as const;

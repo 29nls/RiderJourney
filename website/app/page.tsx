@@ -74,7 +74,8 @@ export default function HomePage() {
                 atau kode gabung. Selama sesi aktif, posisi anggota tampil di peta yang sama.
               </p>
               <p>
-                Bila seorang rider tertinggal, titik terakhirnya tetap terlihat oleh rombongan.
+                Bila seorang rider tertinggal, titik terakhirnya tetap terlihat oleh rombongan,
+                bila rider tersebut menyalakan berbagi posisi untuk sesi itu.
                 Chat konvoi berjalan di sesi yang sama, tanpa rider membuka aplikasi pesan lain
                 saat berkendara.
               </p>
@@ -136,17 +137,21 @@ export default function HomePage() {
           <div className="wrap narrow">
             <h2 id="unduh-heading">Status aplikasi</h2>
             <p>
-              Backend dan aplikasi Android sedang dalam verifikasi rilis. Tautan unduhan publik
-              ditambahkan di halaman ini setelah build Android tersedia untuk umum. Sampai saat itu,
-              halaman ini berfungsi sebagai halaman produk publik, bukan halaman unduh.
+              Backend sudah dijalankan dalam mode production dengan OIDC (Keycloak self-host) dan
+              lulus drill backup/restore pada 10 Desember 2026. Aplikasi Android belum tersedia
+              untuk umum: belum ada build publik dan belum ada tautan unduhan. Sampai build Android
+              tersedia untuk umum, halaman ini berfungsi sebagai halaman produk publik, bukan
+              halaman unduh.
             </p>
             <p>
               Progres teknis per fase dicatat di file laporan fase di root repository RiderJourney.
+              Ringkasan status kesiapan production ada di <Link href="/kesiapan">halaman kesiapan</Link>.
             </p>
             <AppDownload />
             <p className="linksRow">
               <Link href="/privasi">Kebijakan privasi</Link>
               <Link href="/syarat">Syarat layanan</Link>
+              <Link href="/kesiapan">Kesiapan production</Link>
             </p>
           </div>
         </section>

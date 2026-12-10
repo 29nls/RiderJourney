@@ -51,6 +51,9 @@ export function SiteFooter() {
               <Link href="/syarat">Syarat layanan</Link>
             </li>
             <li>
+              <Link href="/kesiapan">Kesiapan production</Link>
+            </li>
+            <li>
               <Link href="/#unduh">Status aplikasi</Link>
             </li>
           </ul>
