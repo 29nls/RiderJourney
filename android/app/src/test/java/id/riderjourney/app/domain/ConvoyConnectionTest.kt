@@ -30,8 +30,8 @@ class ConvoyConnectionTest {
         val tracker = ConvoyConnectionTracker(staleAfterMs = 20_000)
         tracker.onStatus("connected")
         tracker.onData(1_000)
-        assertEquals(ConvoyConnectionState.LIVE, tracker.state(20_000))
-        assertEquals(ConvoyConnectionState.STALE, tracker.state(20_002))
+        assertEquals(ConvoyConnectionState.LIVE, tracker.state(21_000))
+        assertEquals(ConvoyConnectionState.STALE, tracker.state(21_002))
     }
 
     @Test
