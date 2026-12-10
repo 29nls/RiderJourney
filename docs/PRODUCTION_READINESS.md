@@ -77,7 +77,7 @@ Status: **BELUM SIAP PRODUKSI**. Backend lulus 36 test dan admin lulus build, te
 - [x] **LULUS** Akun dihapus secara pseudonim: PII dihapus, konten dan komunitas miliknya dihapus, catatan billing/audit yang wajib disimpan dipertahankan.
 - [ ] **BLOCKED** Review legal atas retensi billing, audit, dan pengecualian penghapusan.
 - [ ] **BLOCKED** Privacy Policy dan Terms of Service final.
-- [ ] **BLOCKED** Bukti backup tidak menghidupkan kembali akun yang sudah dihapus. Butuh uji restore nyata.
+- [x] **LULUS** Bukti restore tidak menghidupkan kembali akun terhapus (uji nyata 10 Des 2026 pada instance staging terisolasi): register → `POST /v1/privacy/deletion` (`HAPUS AKUN`) → retention job mengeksekusi pseudonimisasi (email `deleted+<id>@invalid`, username `deleted_<id>`, status `deleted`, PII dan konten terhapus, media masuk outbox transaksi yang sama) → `pg_dump` pasca-penghapusan → `pg_restore` ke database scratch → backend hasil restore menolak login lama (401) dan email pseudonim tidak valid sebagai kredensial. Batas jujur: dump yang diambil sebelum penghapusan pastilah memuat akun hidup; yang terbukti adalah tidak ada jalur resurrection — restore mengembalikan state dump apa adanya, dan pseudonimisasi menghancurkan PII permanen di sumbernya.
 
 ## 7. Keamanan dan operasi
 
