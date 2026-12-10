@@ -97,6 +97,7 @@ Status: **BELUM SIAP PRODUKSI**. Backend lulus 36 test dan admin lulus build, te
 - [x] **LULUS** Test fungsional PRD 30 anggota WebSocket lulus.
 - [ ] **BLOCKED** Load test staging belum dijalankan. Tidak ada staging, Redis, atau database produksi.
 - [ ] **BLOCKED** Target p95, error rate, dan kapasitas instance belum diukur.
+- [x] **LULUS** Load test lokal pada instance staging terisolasi (database scratch `rj_staging` + backend port 3002, NODE_ENV=test/AUTH_MODE=local, dihapus setelah uji): harness diselaraskan dengan entitlement free (capacity di-probe turun karena modul billing unmounted saat `BILLING_ENABLED=false`, D-044) dan kontrak media Phase 6.1 (`checksumSha256` wajib). Run 60 detik/10 user: setup 3 anggota konvoi, 3 WebSocket terbuka, 258 event diterima, 3 media intent 201, 0 error non-probe, p50 106 ms, p95 1441 ms (35 request API, didominasi register bcrypt — harness berbentuk setup, bukan pengukur throughput; kapasitas instance dan p95 target tetap BLOCKED).
 
 ## 9. Release, signing, dan rollback
 
