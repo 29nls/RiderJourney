@@ -1,3 +1,14 @@
+import java.util.Properties
+
+// Release signing lives outside the repo files: keys/keystore.properties
+// (gitignored, never commit). Without it, release builds fail loudly
+// instead of silently shipping an unsigned APK.
+val releaseSigningProps = Properties().apply {
+    // file() here is relative to :app; keys/ sits at the android/ root.
+    val f = file("../keys/keystore.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -8,6 +19,8 @@ plugins {
 }
 
 val apiBaseUrl = providers.environmentVariable("RJ_API_BASE_URL").orElse("http://10.0.2.2:3000").get()
+// ponytail: no public domain yet; release defaults to loopback, replace before store submission.
+val releaseApiBaseUrl = providers.environmentVariable("RJ_API_BASE_URL_RELEASE").orElse("http://127.0.0.1:3001").get()
 val mapStyleUrl = providers.environmentVariable("RJ_MAP_STYLE_URL").orElse("").get()
 val mapAttribution = providers.environmentVariable("RJ_MAP_ATTRIBUTION").orElse("").get()
 
@@ -27,10 +40,29 @@ android {
         buildConfigField("String", "MAP_ATTRIBUTION", "\"$mapAttribution\"")
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = releaseSigningProps.getProperty("storeFile")
+            check(!storeFilePath.isNullOrBlank()) {
+                "Missing android/keys/keystore.properties — cannot sign release build. See android/keys/README.md."
+            }
+            storeFile = file(storeFilePath)
+            storePassword = releaseSigningProps.getProperty("storePassword")
+            keyAlias = releaseSigningProps.getProperty("keyAlias")
+            keyPassword = releaseSigningProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
-            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            buildConfigField("String", "API_BASE_URL", "\"$releaseApiBaseUrl\"")
         }
     }
 

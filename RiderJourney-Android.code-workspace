@@ -58,6 +58,13 @@
         "command": "./gradlew installDebug",
         "options": { "cwd": "${workspaceFolder}" },
         "problemMatcher": []
+      },
+      {
+        "label": "android: assemble release (signed)",
+        "type": "shell",
+        "command": "./gradlew :app:assembleRelease :app:bundleRelease",
+        "options": { "cwd": "${workspaceFolder}" },
+        "problemMatcher": []
       }
     ]
   }

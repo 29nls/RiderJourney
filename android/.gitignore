@@ -10,3 +10,7 @@ build-debug.log
 .externalNativeBuild/
 .cxx/
 build-*.log
+
+# release signing (never commit the key or its passwords)
+keys/*
+!keys/README.md
