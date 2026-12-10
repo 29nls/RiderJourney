@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AppDownload, SiteFooter, SiteHeader } from '@/components/site';
+import { AppDownload, EntryGate, SiteFooter, SiteHeader } from '@/components/site';
 import { modules, routeSteps, safetyFacts, hudTicks, statusLines } from '@/lib/content';
 
 export default function HomePage() {
@@ -8,6 +8,7 @@ export default function HomePage() {
       <a className="skipLink" href="#main">
         Langsung ke isi utama
       </a>
+      <EntryGate />
       <SiteHeader />
       <main id="main">
         <section className="hero" aria-labelledby="hero-heading">
@@ -15,9 +16,8 @@ export default function HomePage() {
             RIDERJOURNEY
           </p>
           <div className="wrap heroCenter">
-            <p className="hudStatus" aria-hidden="true">
-              MEMETAKAN RUTE _ KONVOI _ SINGGAH
-            </p>
+            <p className="heroEyebrow">RiderJourney _ Pendamping touring</p>
+            <h1 id="hero-heading">Touring tetap satu rombongan, dari titik kumpul sampai pulang.</h1>
             <figure className="routeStage">
               <svg
                 viewBox="0 0 640 360"
@@ -47,14 +47,13 @@ export default function HomePage() {
                 <text className="routeLabel" x="486" y="102">TUJUAN</text>
               </svg>
             </figure>
-            <h1 id="hero-heading">Touring tetap satu rombongan, dari titik kumpul sampai pulang.</h1>
             <p className="lede">
               RiderJourney menggabungkan rute dan titik singgah, posisi anggota konvoi, chat konvoi,
               dan laporan bahaya jalan dalam satu aplikasi Android. Perjalanan tercatat otomatis,
               lalu bisa dibuka lagi sebagai riwayat dan poster perjalanan.
             </p>
             <div className="heroActions">
-              <a className="button primary startButton" href="#cara-kerja">
+              <a className="button primary" href="#cara-kerja">
                 Mulai dari cara konvoi bekerja
               </a>
               <a className="button" href="#modul">
@@ -73,11 +72,6 @@ export default function HomePage() {
                 </div>
               ))}
             </dl>
-            <div className="segmentMeter" aria-hidden="true">
-              {Array.from({ length: 24 }).map((_, i) => (
-                <span key={i} className={i < 7 ? 'segOn' : undefined} />
-              ))}
-            </div>
           </div>
         </section>
 

@@ -30,6 +30,8 @@ docker compose -f docker-compose.prod.yml up -d website
 
 ## Struktur
 
+Arah visual saat ini: nocturnal editorial terinspirasi pola situs gelap premium (latar `#121212`, panel `#1d1d1d`, serif display uppercase, aksen merah hanya untuk fill besar). Artefak pusat adalah SVG rute RiderJourney buatan repo, loader memakai CSS-only dan mati di `prefers-reduced-motion`, gerbang masuk berupa `<details>` native. Tidak ada aset, font, atau teks situs referensi yang disalin.
+
 - `app/page.tsx`: beranda produk (hero, cara konvoi, modul, keselamatan, status aplikasi)
 - `app/kesiapan/page.tsx`: status kesiapan production (jujur: domain/legal/Android BLOCKED)
 - `app/privasi/page.tsx`, `app/syarat/page.tsx`: ringkasan privasi dan syarat (label ringkasan, teks legal final menyusul)
