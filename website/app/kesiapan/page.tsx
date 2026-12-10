@@ -37,6 +37,9 @@ export default function ReadinessPage() {
       <main id="main" className="legalMain">
         <div className="wrap narrow">
           <h1>Kesiapan production</h1>
+          <p className="logCode" aria-hidden="true">
+            SYS / READINESS _ BELUM SIAP PRODUKSI
+          </p>
           <p className="legalLead">
             Status keseluruhan: BELUM SIAP PRODUKSI untuk publik. Website ini sudah dikeraskan
             untuk production, tetapi domain final, teks legal final, dan rilis Android publik

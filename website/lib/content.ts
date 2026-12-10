@@ -1,34 +1,55 @@
 export const modules = [
   {
     id: 'rute',
+    code: 'LOG_01 / RUTE',
     title: 'Rute dan titik singgah',
     text: 'Siapkan titik awal, tujuan, dan singgah seperti SPBU, bengkel, atau tempat makan sebelum berangkat. Rute yang sama dipakai untuk navigasi dan catatan perjalanan.',
   },
   {
     id: 'konvoi',
+    code: 'LOG_02 / KONVOI',
     title: 'Konvoi dan posisi langsung',
     text: 'Buat konvoi lewat undangan atau kode gabung. Berbagi posisi bersifat opt-in per sesi: hanya anggota yang menyalakannya yang terlihat, dan hanya selama sesi aktif.',
   },
   {
     id: 'chat',
+    code: 'LOG_03 / CHAT',
     title: 'Chat konvoi',
     text: 'Chat berjalan di dalam sesi konvoi, terpisah dari aplikasi pesan lain. Riwayat konvoi tetap bisa dibuka setelah perjalanan selesai.',
   },
   {
     id: 'bahaya',
+    code: 'LOG_04 / BAHAYA',
     title: 'Laporan bahaya jalan',
     text: 'Laporkan jalan rusak, kecelakaan, kemacetan, razia, atau cuaca ekstrem dengan koordinat dan foto opsional. Laporan punya masa berlaku dan bisa dikonfirmasi rider lain.',
   },
   {
     id: 'garasi',
+    code: 'LOG_05 / GARASI',
     title: 'Garasi kendaraan',
     text: 'Catat motor dan riwayat perawatannya dalam profil rider. Data kendaraan terikat pada akun pemiliknya, dan nomor polisi tersimpan terenkripsi.',
   },
   {
     id: 'komunitas',
+    code: 'LOG_06 / KOMUNITAS',
     title: 'Komunitas dan agenda',
     text: 'Komunitas bisa publik atau privat, dengan owner, admin, moderator, dan member. Agenda touring, channel, dan album hanya terbuka untuk member yang berhak.',
   },
+] as const;
+
+export const hudTicks = [
+  { label: 'TITIK KUMPUL', value: 'MULAI' },
+  { label: 'SINGGAH 1', value: 'SPBU / BENGKEL' },
+  { label: 'SINGGAH 2', value: 'ISTIRAHAT' },
+  { label: 'TUJUAN', value: 'SELESAI' },
+] as const;
+
+export const statusLines = [
+  { code: 'SYS / WEB', state: 'AKTIF', text: 'Website publik ini production-hardened: container standalone, security headers, robots, sitemap tanpa domain palsu, healthcheck.' },
+  { code: 'SYS / API', state: 'MODE PRODUCTION', text: 'Backend sudah dijalankan dalam mode production dengan OIDC dan lulus drill backup/restore.' },
+  { code: 'SYS / ANDROID', state: 'BELUM PUBLIK', text: 'Belum ada build publik dan belum ada tautan unduhan. Halaman ini berfungsi sebagai halaman produk, bukan halaman unduh.' },
+  { code: 'SYS / DOMAIN', state: 'BLOCKED', text: 'Domain final belum ditetapkan. Sampai domain HTTPS final ada, canonical dan sitemap absolut sengaja kosong.' },
+  { code: 'SYS / LEGAL', state: 'BLOCKED', text: 'Teks final Kebijakan Privasi dan Syarat Layanan belum disetujui legal. Halaman privasi dan syarat masih ringkasan.' },
 ] as const;
 
 export const routeSteps = [
