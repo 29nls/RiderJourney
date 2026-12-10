@@ -1,6 +1,6 @@
 # Production Readiness Checklist
 
-Tanggal: 24 November 2026. Lingkup: backend Phase 5, konsol admin Next.js, dan operasi yang tersedia di workspace ini. Tidak ada commit atau push.
+Tanggal: 24 November 2026. Diperbarui 10 Desember 2026: backend jalan `NODE_ENV=production` + OIDC (Keycloak self-host, smoke `/v1/auth/session` 200), Docker image production terbangun, suite lokal 137 pass/0 fail/24 skipped, dan drill backup/restore nyata lulus (dump 214K, sha256 terverifikasi, restore ke database scratch: 85 tabel, PostGIS 3.4, 16 migrasi, 1 user OIDC ter-link). Issuer publik, Android OIDC, media S3/ClamAV, dan monitoring eksternal masih terbuka. Lingkup: backend Phase 5, konsol admin Next.js, dan operasi yang tersedia di workspace ini. Tidak ada commit atau push.
 
 Status: **BELUM SIAP PRODUKSI**. Backend lulus 36 test dan admin lulus build, tetapi verifikasi Google Play nyata, legal, staging, load test, backup/restore, signing Android, dan monitoring produksi masih BLOCKED. Temuan rinci ada di `docs/AUDIT_REPORT_PHASE_5.md`.
 
@@ -20,7 +20,7 @@ Status: **BELUM SIAP PRODUKSI**. Backend lulus 36 test dan admin lulus build, te
 - [x] **LULUS** `node backend/tools/junk-check.mjs` 0 baris mencurigakan pada 205 berkas.
 - [x] **LULUS** OpenAPI diregenerasi, 151 path.
 - [ ] **BLOCKED** Uji pada PostgreSQL 16/17 + PostGIS 3.x nyata. Workspace hanya memakai PGlite.
-- [ ] **BLOCKED** Uji container/image build. Docker tidak tersedia.
+- [x] **LULUS** `docker build` backend multi-stage (node:24-slim) sukses di host ini; tumpukan prod (postgres+redis+backend+keycloak) `up -d` sehat. Uji registry/CI compose-smoke tetap tugas CI.
 
 ## 2. Google Play Billing dan langganan
 
@@ -87,7 +87,7 @@ Status: **BELUM SIAP PRODUKSI**. Backend lulus 36 test dan admin lulus build, te
 - [x] **LULUS** Script backup/restore dan CI backend/admin tersedia.
 - [ ] **BLOCKED** Secret manager produksi dan rotasi berkala belum dikonfigurasi.
 - [ ] **BLOCKED** Alerting dan monitoring belum terhubung. Tidak ada Sentry, Prometheus, atau log sink produksi.
-- [ ] **BLOCKED** Backup dan restore belum dieksekusi; butuh PostgreSQL dan object storage nyata.
+- [x] **LULUS** Drill backup/restore 10 Des 2026 terhadap PostgreSQL/PostGIS nyata: `pg_dump` custom-format + sha256, `pg_restore` ke database scratch terverifikasi (85 tabel, 16 migrasi). Object storage belum ada sehingga byte media tidak ikut ter-backup; retensi/offsite terjadwal masih BLOCKED. (Menggantikan butir BLOCKED lama di bawah.)
 - [ ] **BLOCKED** CSP admin masih memakai `'unsafe-inline'` untuk script. Perlu nonce atau edge proxy sebelum produksi.
 - [ ] **BLOCKED** Uji penetrasi dan review dependency belum dijalankan.
 
