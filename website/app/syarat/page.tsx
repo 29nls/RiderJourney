@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from '@/components/site';
 import { termsParagraphs } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Syarat layanan | RiderJourney',
+  title: 'Syarat layanan',
   description: 'Syarat penggunaan singkat RiderJourney untuk halaman publik.',
 };
 

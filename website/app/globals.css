@@ -1,11 +1,10 @@
 :root {
   --bg: #121212;
   --panel: #1d1d1d;
-  --panel-2: #262626;
   --paper: #f2f0e8;
   --ink: #f2f0e8;
   --muted: #c9cdc0;
-  --faint: #8f8570;
+  --faint: #a89a7d;
   --line: #3a3a3a;
   --line-soft: #2b2b2b;
   --accent: #c82924;
@@ -747,10 +746,6 @@ a, button, summary { cursor: pointer; }
   .hudRingDashed {
     transform-origin: 320px 180px;
     animation: slowRotate 90s linear infinite;
-  }
-
-  .reveal {
-    animation: riseIn 0.9s ease-out both;
   }
 
   @keyframes loaderFill {

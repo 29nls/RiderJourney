@@ -3,7 +3,7 @@ import { SiteFooter, SiteHeader } from '@/components/site';
 import { privacyParagraphs } from '@/lib/content';
 
 export const metadata: Metadata = {
-  title: 'Kebijakan privasi | RiderJourney',
+  title: 'Kebijakan privasi',
   description: 'Ringkasan singkat pemrosesan data RiderJourney untuk halaman publik.',
 };
 
