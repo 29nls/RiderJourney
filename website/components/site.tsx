@@ -37,11 +37,12 @@ export function EntryGate() {
       <summary className="entryGateToggle">
         <span>RiderJourney _ Gerbang masuk</span>
         <span className="entryGateHint" aria-hidden="true">
-          Buka
+          <span className="entryGateHintClosed">Buka</span>
+          <span className="entryGateHintOpen">Tutup _</span>
         </span>
       </summary>
       <div className="entryGateBody">
-        <h2 className="entryGateHeading">Satu rombongan, satu rute.</h2>
+        <p className="entryGateHeading">Satu rombongan, satu rute.</p>
         <p>
           Website publik RiderJourney. Halaman ini tidak membuka data member privat,
           agenda internal, atau lokasi anggota di luar sesi konvoi yang aktif.

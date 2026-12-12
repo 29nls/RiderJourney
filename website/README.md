@@ -2,7 +2,7 @@
 
 Website publik RiderJourney: halaman produk statis Next.js 16 (App Router), React 19, TypeScript. Tanpa backend, tanpa akun, tanpa analitik pihak ketiga.
 
-Port lokal: 3003 (backend 3000, admin 3001).
+Port lokal: 3003 (backend 3001 di host production, admin 3001 di lokal tidak berkaitan).
 
 ## Menjalankan
 

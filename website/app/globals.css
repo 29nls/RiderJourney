@@ -223,7 +223,17 @@ a, button, summary { cursor: pointer; }
   flex: 0 0 auto;
 }
 
-.entryGate[open] .entryGateHint::before { content: "Tutup _ "; }
+.entryGateHintOpen {
+  display: none;
+}
+
+.entryGate[open] .entryGateHintOpen {
+  display: inline;
+}
+
+.entryGate[open] .entryGateHintClosed {
+  display: none;
+}
 
 .entryGateBody {
   width: min(760px, calc(100% - 40px));
@@ -233,6 +243,8 @@ a, button, summary { cursor: pointer; }
 }
 
 .entryGateHeading {
+  font-family: var(--font-display);
+  font-weight: 600;
   font-size: clamp(2rem, 5vw, 3.4rem);
   line-height: 1.02;
   text-transform: uppercase;
