@@ -222,7 +222,13 @@ class TripTrackingService : Service() {
 
     private fun updateNotification() {
         if (!hasNotificationPermission()) return
-        NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, buildNotification())
+        // Lint MissingPermission: notify() can still throw SecurityException
+        // if POST_NOTIFICATIONS was revoked between check and call.
+        try {
+            NotificationManagerCompat.from(this).notify(NOTIFICATION_ID, buildNotification())
+        } catch (_: SecurityException) {
+            // Permission revoked mid-flight; foreground notification stays as-is.
+        }
     }
 
     private fun createChannel() {

@@ -5,6 +5,7 @@ import id.riderjourney.app.data.api.VoiceApi
 import id.riderjourney.app.data.api.VoiceLeaveDto
 import id.riderjourney.app.data.api.VoiceTokenDto
 import id.riderjourney.app.data.voice.VoiceSession
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -19,6 +20,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class VoiceViewModelTest {
     private val dispatcher = UnconfinedTestDispatcher()
 
