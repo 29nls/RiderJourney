@@ -8,3 +8,5 @@ ops/.env.keycloak
 /.checkpoint-phase3/
 # SeaweedFS self-hosted S3 identity (production media)
 ops/seaweed-s3.json
+# Hermes local session plans (not project source)
+/.hermes/
